@@ -61,7 +61,6 @@ Icons resolve in this order:
 | --------------- | ---------------------------------------- |
 | Companion Share | Not a summon                             |
 | Wait Here       | Not a summon, not under a Command effect |
-| Stop Combat     | Always available                         |
 | Repair Gear     | Not a summon                             |
 
 Button names are case-insensitively unique, so they can be overriden.
@@ -262,8 +261,6 @@ end
 The follower menu lets player scripts add follower-specific actions without drawing their own UI. Buttons run a function with the current follower state, can be registered at any time, and rebuild an open menu when added. Buttons are sorted alphabetically; the number shown per page is configurable (10 by default).
 
 The built-in Wait action dismisses an eligible follower; interact with them to follow again. It is unavailable for summons and actors under a Command effect.
-
-The built-in Stop Combat action removes Combat and Pursue AI packages. It preserves Follow, so a following follower resumes following and a waiting one stays put. The follower may re-engage if the enemy is still hostile.
 
 To run a function with the current FDU state:
 

@@ -2,7 +2,7 @@
 
 What if I said that your followers don't have to feel like a burden? That you can get modern follower experience in this fossil of a game?
 
-What initially started as "[Attend Me](https://www.nexusmods.com/morrowind/mods/51232), but less laggy" gradually evolved into something far more greater. And still less laggy, by the way :D
+What initially started as "[Attend Me](https://www.nexusmods.com/morrowind/mods/51232), but less laggy" gradually evolved into something far greater. And still less laggy, by the way :D
 
 <div align="center">
 
@@ -28,7 +28,6 @@ In short, BFFs features can be split into 3 groups:
     - **Companion Share** with anyone
     - **Repair Gear** - opens repair menu only with follower's gear
     - **Stats Window** - with the exact stats they have
-    - **Stop Combat** - makes follower stop the current fight
     - **Wait** - pause follower from following you, until the next interaction with them
 
 Each feature, as always, as configurable as reasonably possible.
@@ -106,13 +105,12 @@ Script blacklist:
 - [Inquisitive Guards](https://www.nexusmods.com/morrowind/mods/46538) by RubberMan
 - [Morrowind Comes Alive](https://www.nexusmods.com/morrowind/mods/6006) by Neoptolemus and Morrowind community
 
-Icon packs:
-
-BFF ships `Default` and `Flat` presets under `textures/bff/icons` (`default` and `flat` folders). Copy a folder to make a custom pack; textures are named `category_key.png` with underscores and spaces allowed in keys. Unique icons use `id_<recordId>` and match automatically, `background.png` overrides the icon background, and missing files fall back to `default`. Built-in support includes icons for:
+Unique icons:
 
 - [Biz'Kuitz Blissful Mind - Alfiq Scholar Companion](https://www.nexusmods.com/morrowind/mods/59156) by 6moonless
 - Julan, Ashlander Companion by Kateri
 - [Tetra the Pack Guar](https://www.nexusmods.com/morrowind/mods/47928) by Tizzo
+- Winnie the Guar from [Tamriel Rebuilt](https://www.nexusmods.com/morrowind/mods/42145)
 
 ## Requirements
 

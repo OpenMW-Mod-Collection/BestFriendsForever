@@ -1,10 +1,24 @@
-- [x] Add textures for the rule-based follower icons
-  - Animunculi
-  - Creatures
-  - Daedra
-  - Humanoid
-  - Undead
 - [ ] Rewrite the API docs
-- [ ] Set correct ids for unique icons
-  - Tetra Pack Guar
+- [ ] Add a subheader between name and content ([inspo](https://www.nexusmods.com/morrowind/mods/61078)). Settings:
+  - [ ] text size
+  - [ ] text color
+  - [ ] display
+    - [ ] level
+    - [ ] class/creature type
+    - [ ] level - class/creature type
+- [ ] Decouple injuries back. When dyuing, just set health to 0 and move on
+
 - [ ] Check compatibility with the Vivec Lighthouse quest?
+- [ ] Bug: Follower refuses to come through a door. When leaving cell, they no longer treated as follower https://www.nexusmods.com/morrowind/mods/59384?tab=posts&comment_id=180735519
+
+
+
+## 3.1 plans
+
+- [ ] Expand downed bars
+  - [ ] Status
+    - [ ] In combat (no text, just special color)
+    - [ ] On cooldown ("12s", special color)
+    - [ ] On which bar it's displayed (none, specific, all)
+  - [ ] Color setting for downed bars
+  - [ ] Shrink to 1 bar

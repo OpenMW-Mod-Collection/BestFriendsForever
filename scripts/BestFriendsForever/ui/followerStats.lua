@@ -287,10 +287,6 @@ local function addCreatureSkillRows(rows, record)
     addLabeledRow(rows, LABEL_INDENT .. LABELS.stealth, tostring(record.stealthSkill or 0))
 end
 
-local function creatureTypeLabel(record)
-    return commonUI.creatureTypeLabel(record.type) or tostring(record.type or record.name or "")
-end
-
 local function buildContent(actor)
     local isCreature = types.Creature.objectIsInstance(actor)
     local leftBoxes, rightRows = {}, {}
@@ -308,7 +304,8 @@ local function buildContent(actor)
         local baseRecord = record.baseCreature and types.Creature.records[record.baseCreature]
 
         addLabeledRow(identityRows, LABELS.level, tostring(types.Actor.stats.level(actor).current), nil, nil, true)
-        addLabeledRow(identityRows, l10n("Creature Type"), creatureTypeLabel(record), nil, nil, true)
+        local creatureType = commonUI.creatureTypeLabels[record.type]
+        addLabeledRow(identityRows, l10n("Creature Type"), creatureType or tostring(record.type or record.name or ""), nil, nil, true)
         addLabeledRow(
             identityRows,
             l10n("Base Creature"),

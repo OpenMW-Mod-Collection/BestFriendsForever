@@ -12,9 +12,25 @@ local types = require("openmw.types")
 
 local commonUI = {}
 
-local C = {}
+local textNormalSize = I.MWUI.templates.textNormal.props.textSize or 12
+local textHeaderSize = I.MWUI.templates.textHeader.props.textSize or textNormalSize
 
-C.Colors = {
+-- Layout numbers mirrored from Stats Window Extender.
+commonUI.Sizes = {
+    TEXT_NORMAL = textNormalSize,
+    TEXT_HEADER = textHeaderSize,
+    LINE_HEIGHT = textNormalSize + 2,
+    HEADER_HEIGHT = 20,
+    BORDER = 2,
+    THICK_BORDER = 4,
+    BORDER_WIDTH_TOTAL = 4 * 4,
+    BOX_INNER_PADDING = 2,
+    BOX_OUTER_PADDING = 8,
+    SECTION_INDENT_L = 12,
+    SECTION_INDENT_R = 4,
+}
+
+commonUI.Colors = {
     DEFAULT = util.color.commaString(core.getGMST("fontcolor_color_normal")),
     DEFAULT_LIGHT = util.color.commaString(core.getGMST("fontcolor_color_normal_over")),
     DEFAULT_PRESSED = util.color.commaString(core.getGMST("fontcolor_color_normal_pressed")),
@@ -42,33 +58,12 @@ C.Colors = {
     DARK_RED_DESAT = util.color.rgb(0.3, 0.05, 0.05),
 }
 
-local textNormalSize = I.MWUI.templates.textNormal.props.textSize or 12
-local textHeaderSize = I.MWUI.templates.textHeader.props.textSize or textNormalSize
-
--- Layout numbers mirrored from Stats Window Extender.
-commonUI.Sizes = {
-    TEXT_NORMAL = textNormalSize,
-    TEXT_HEADER = textHeaderSize,
-    LINE_HEIGHT = textNormalSize + 2,
-    HEADER_HEIGHT = 20,
-    BORDER = 2,
-    THICK_BORDER = 4,
-    BORDER_WIDTH_TOTAL = 4 * 4,
-    BOX_INNER_PADDING = 2,
-    BOX_OUTER_PADDING = 8,
-    SECTION_INDENT_L = 12,
-    SECTION_INDENT_R = 4,
+commonUI.creatureTypeLabels = {
+    [types.Creature.TYPE.Creatures] = "Creature",
+    [types.Creature.TYPE.Daedra] = "Daedra",
+    [types.Creature.TYPE.Undead] = "Undead",
+    [types.Creature.TYPE.Humanoid] = "Humanoid",
 }
-
-commonUI.Colors = C.Colors
-
-commonUI.creatureTypeLabel = function(creatureType)
-    for label, value in pairs(types.Creature.TYPE) do
-        if value == creatureType then
-            return label
-        end
-    end
-end
 
 local buttonBorderSize = 4
 local borderSideParts = {
@@ -233,7 +228,7 @@ commonUI.bar = function(props)
                 props = {
                     relativeSize = v2(percentage, 1),
                     resource = commonUI.createTexture(props.texture or "textures/menu_bar_gray.dds"),
-                    color = props.color or C.Colors.RED,
+                    color = props.color or commonUI.Colors.RED,
                 },
             },
             {
@@ -242,7 +237,7 @@ commonUI.bar = function(props)
                     anchor = v2(0.5, 0.5),
                     relativePosition = v2(0.5, 0.5),
                     text = props.text or string.format("%i/%i", value, maxValue),
-                    textColor = props.textColor or C.Colors.DEFAULT,
+                    textColor = props.textColor or commonUI.Colors.DEFAULT,
                     textShadow = true,
                     textSize = props.textSize or commonUI.Sizes.TEXT_NORMAL,
                 },
@@ -398,7 +393,7 @@ commonUI.buttonBoxBgr = function(bgrAlpha)
         type = ui.TYPE.Image,
         props = {
             resource = commonUI.createTexture("white"),
-            color = C.Colors.BLACK,
+            color = commonUI.Colors.BLACK,
             alpha = bgrAlpha or 0,
             relativeSize = v2(1, 1),
             size = v2(buttonBorderSize * 2, buttonBorderSize * 2),
@@ -409,13 +404,13 @@ end
 
 local function buttonFocusLoss(data, elem)
     local context = elem.userData
-    context.textLayout.props.textColor = context.disabled and C.Colors.DISABLED or C.Colors.DEFAULT
+    context.textLayout.props.textColor = context.disabled and commonUI.Colors.DISABLED or commonUI.Colors.DEFAULT
     context.element:update()
 end
 
 local function buttonFocusGain(data, elem)
     local context = elem.userData
-    context.textLayout.props.textColor = context.disabled and C.Colors.DISABLED or C.Colors.DEFAULT_LIGHT
+    context.textLayout.props.textColor = context.disabled and commonUI.Colors.DISABLED or commonUI.Colors.DEFAULT_LIGHT
     context.element:update()
 end
 
@@ -425,7 +420,7 @@ local function buttonMousePress(data, elem)
         return
     end
     ambient.playSound("menu click")
-    context.textLayout.props.textColor = C.Colors.DEFAULT_PRESSED
+    context.textLayout.props.textColor = commonUI.Colors.DEFAULT_PRESSED
     context.element:update()
 end
 
@@ -434,7 +429,7 @@ local function buttonMouseRelease(data, elem)
     if context.disabled then
         return
     end
-    context.textLayout.props.textColor = C.Colors.DEFAULT_LIGHT
+    context.textLayout.props.textColor = commonUI.Colors.DEFAULT_LIGHT
     context.element:update()
     if context.onClick then
         context.onClick(context.element)
@@ -456,7 +451,7 @@ commonUI.button = function(text, textSize, onClick, name, bgrAlpha, disabled)
         props = {
             text = text,
             textSize = textSize,
-            textColor = disabled and C.Colors.DISABLED or C.Colors.DEFAULT,
+            textColor = disabled and commonUI.Colors.DISABLED or commonUI.Colors.DEFAULT,
         },
         userData = { colorable = true },
     }
@@ -615,7 +610,7 @@ commonUI.createWindow = function(opts)
                 type = ui.TYPE.Image,
                 props = {
                     resource = commonUI.createTexture("transparent"),
-                    color = C.Colors.BACKGROUND,
+                    color = commonUI.Colors.BACKGROUND,
                     relativeSize = v2(1, 1),
                 },
             },

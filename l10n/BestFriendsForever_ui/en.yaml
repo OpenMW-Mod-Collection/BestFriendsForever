@@ -10,7 +10,6 @@ followerTooltip_diseased: Diseased
 "Creature Type": Type
 statsWindow_title: Follower Stats
 statsWindow_button: My Stats
-stopCombat_button: Stop Combat
 waitHere_button: Wait Here
 statsWindow_skills: Skills
 statsWindow_attributes: Attributes
