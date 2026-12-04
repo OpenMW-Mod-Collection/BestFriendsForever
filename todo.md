@@ -6,7 +6,10 @@
     - [ ] level
     - [ ] class/creature type
     - [ ] level - class/creature type
-- [ ] Decouple injuries back. When dyuing, just set health to 0 and move on
+- [x] Decouple injuries back. Injuries moved to BFFInjuries; BFF only downs followers.
+- [x] Finish waitUntilCombatEnds and upDelay reordering
+- [ ] Merge followerHighlights.lua into icons file
+- [ ] Add right-sided presets
 
 - [ ] Check compatibility with the Vivec Lighthouse quest?
 - [ ] Bug: Follower refuses to come through a door. When leaving cell, they no longer treated as follower https://www.nexusmods.com/morrowind/mods/59384?tab=posts&comment_id=180735519

@@ -4,7 +4,6 @@ local handlers = {
     require("scripts.BestFriendsForever.globalHandlers.customScript"),
     require("scripts.BestFriendsForever.globalHandlers.wait"),
     require("scripts.BestFriendsForever.globalHandlers.repair"),
-    require("scripts.BestFriendsForever.globalHandlers.injuries"),
 }
 
 local eventHandlers = {

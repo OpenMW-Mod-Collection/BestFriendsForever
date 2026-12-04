@@ -8,7 +8,6 @@ local async = require("openmw.async")
 local types = require("openmw.types")
 
 local settingsCache = require("scripts.BestFriendsForever.utils.settingsCache")
-local injuries = require("scripts.BestFriendsForever.common.injuries")
 
 local immortalitySection = storage.globalSection("SettingsBestFriendsForever_immortality")
 local l10n = core.l10n("BestFriendsForever_messages")
@@ -17,7 +16,6 @@ local SCRIPT_PATH = "scripts/BestFriendsForever/followerScripts/immortality.lua"
 
 local settings
 local selfEffects = types.Actor.activeEffects(self)
-local selfActiveSpells = types.Actor.activeSpells(self)
 local health = self.type.stats.dynamic.health(self)
 local fatigue = self.type.stats.dynamic.fatigue(self)
 local eventData = {
@@ -30,9 +28,8 @@ local dying = false
 local leader
 local reviveTimerStarted = false
 local revivalTimeRemaining
+local waitingForCombatEnd = false
 local combatActive = false
-
-local applyInjuryOutcome
 
 ----------------------------------------------------------------------
 -- Main
@@ -44,37 +41,28 @@ local function isCommanded()
     return hasEffect and settings.ingoreCommanded
 end
 
-local function dieForReal()
-    dying = true
-    down = false
-
-    -- The Died handler takes care of the teleport script.
-    core.sendGlobalEvent("BestFriendsForever_detachScript", {
-        actor = self,
-        script = SCRIPT_PATH,
-    })
-    health.current = 0
-end
-
----@return boolean  false when death was committed.
 local function selfDown()
-    if not applyInjuryOutcome() then
-        return false
-    end
-
     down = true
+    reviveTimerStarted = false
+    revivalTimeRemaining = nil
+    waitingForCombatEnd = settings.waitUntilCombatEnds == true
+    health.current = settings.threshold
     self:sendEvent("BestFriendsForever_followerDown", eventData)
     leader:sendEvent("BestFriendsForever_followerDown", eventData)
     core.sendGlobalEvent("BestFriendsForever_followerDown", eventData)
     leader:sendEvent("ShowMessage", {
         message = l10n("msg_followerDown", { npc_name = selfName }),
     })
-    return true
 end
 
 local function revive()
+    if dying or types.Actor.isDead(self) or health.current <= 0 then
+        return
+    end
+
     reviveTimerStarted = false
     revivalTimeRemaining = nil
+    waitingForCombatEnd = false
     down = false
 
     self:enableAI(true)
@@ -89,25 +77,48 @@ local function revive()
     core.sendGlobalEvent("BestFriendsForever_followerUp", eventData)
 end
 
+local function startRevivalDelay()
+    if revivalTimeRemaining == nil then
+        revivalTimeRemaining = math.max(0, settings.upDelay or 0)
+    end
+end
+
+-- "Wait for combat" and "getting up delay" are sequential, not alternatives.
+local function finishCombatWait()
+    waitingForCombatEnd = false
+    startRevivalDelay()
+end
+
 local function setCombatStatus(status)
     -- don't loop please
     local target = I.AI.getActiveTarget("Combat")
     if target and target.id == leader.id then
         return
     end
+
     combatActive = status
+    if not down then
+        return
+    end
+
+    if status then
+        -- If combat resumes during the getting-up delay, pause that delay and
+        -- wait for combat to end again.
+        if settings.waitUntilCombatEnds and not waitingForCombatEnd then
+            waitingForCombatEnd = true
+        end
+    else
+        finishCombatWait()
+    end
 end
 
 local function onCombatEnded()
     combatActive = false
-    if down then
-        reviveTimerStarted = false
-        revive()
-    end
+    finishCombatWait()
 end
 
 local function onUpdate(dt)
-    if dying then
+    if dying or types.Actor.isDead(self) or health.current <= 0 then
         return
     end
 
@@ -115,19 +126,24 @@ local function onUpdate(dt)
         if health.current < settings.threshold and not isCommanded() then
             selfDown()
         end
-    elseif down and not combatActive then
-        revive()
-    else
-        health.current = 10000
-        fatigue.current = -100
+        return
+    end
 
-        if not reviveTimerStarted then
-            self:enableAI(false)
-            reviveTimerStarted = true
-            if not settings.waitUntilCombatEnds then
-                revivalTimeRemaining = settings.upDelay
-            end
-        elseif revivalTimeRemaining then
+    health.current = 10000
+    fatigue.current = -100
+
+    if not reviveTimerStarted then
+        self:enableAI(false)
+        reviveTimerStarted = true
+    end
+
+    if waitingForCombatEnd and (not settings.waitUntilCombatEnds or not combatActive) then
+        finishCombatWait()
+    end
+
+    if not waitingForCombatEnd then
+        startRevivalDelay()
+        if revivalTimeRemaining then
             revivalTimeRemaining = revivalTimeRemaining - dt
             if revivalTimeRemaining <= 0 then
                 revive()
@@ -143,6 +159,7 @@ local function onSave()
         leader = leader,
         reviveTimerStarted = reviveTimerStarted,
         revivalTimeRemaining = revivalTimeRemaining,
+        waitingForCombatEnd = waitingForCombatEnd,
     }
 end
 
@@ -155,77 +172,15 @@ local function onLoad(data)
     revivalTimeRemaining = data.revivalTimeRemaining or revivalTimeRemaining
     eventData.leader = data.leader or leader
 
+    if data.waitingForCombatEnd ~= nil then
+        waitingForCombatEnd = data.waitingForCombatEnd
+    elseif down and settings.waitUntilCombatEnds and revivalTimeRemaining == nil then
+        -- Old saves with "wait for combat end" had no getting-up timer yet.
+        waitingForCombatEnd = true
+    end
+
     if revivalTimeRemaining == nil and reviveTimerStarted and not settings.waitUntilCombatEnds then
-        revivalTimeRemaining = settings.upDelay
-    end
-end
-
-----------------------------------------------------------------------
--- Injury
-----------------------------------------------------------------------
-
-local OUTCOME_TIER = {
-    light = "minor",
-    heavy = "major",
-}
-
-local function unusedInjuries(outcome)
-    local pool = {}
-    for _, injury in ipairs(injuries.byTier[OUTCOME_TIER[outcome]] or {}) do
-        if not selfActiveSpells:isSpellActive(injury.id) then
-            pool[#pool + 1] = injury
-        end
-    end
-    return pool
-end
-
----@param exhausted table<string, boolean>
----@return "light"|"heavy"|"death"? outcome  nil when no outcome has weight left.
-local function rollOutcome(exhausted)
-    local weights = settings.injuryWeights
-    local light = exhausted.light and 0 or weights.light
-    local heavy = exhausted.heavy and 0 or weights.heavy
-    local death = weights.death
-    local total = light + heavy + death
-    if total <= 0 then
-        return nil
-    end
-
-    local roll = math.random() * total
-    if roll < light then
-        return "light"
-    end
-    roll = roll - light
-    if roll < heavy then
-        return "heavy"
-    end
-    return "death"
-end
-
----@return boolean  false when death was committed.
-function applyInjuryOutcome()
-    local exhausted = {}
-    while true do
-        local outcome = rollOutcome(exhausted)
-        if outcome == nil then
-            return true
-        end
-        if outcome == "death" then
-            dieForReal()
-            return false
-        end
-
-        local pool = unusedInjuries(outcome)
-        if #pool == 0 then
-            exhausted[outcome] = true
-        else
-            local injury = pool[math.random(#pool)]
-            core.sendGlobalEvent("BestFriendsForever_applyInjury", {
-                actor = self,
-                id = injury.id,
-            })
-            return true
-        end
+        startRevivalDelay()
     end
 end
 
@@ -248,10 +203,7 @@ I.Combat.addOnHitHandler(function(attack)
     local dontDown = lethalDamage and not isCommanded() and stillFollowing
 
     if dontDown then
-        if not selfDown() then
-            return
-        end
-        health.current = settings.threshold
+        selfDown()
         return false
     end
 end)
@@ -273,6 +225,18 @@ return {
         Died = function()
             dead = true
             dying = true
+            if down then
+                down = false
+                self:sendEvent("BestFriendsForever_followerUp", eventData)
+                core.sendGlobalEvent("BestFriendsForever_followerUp", eventData)
+                if leader then
+                    leader:sendEvent("BestFriendsForever_followerUp", eventData)
+                end
+            end
+            core.sendGlobalEvent("BestFriendsForever_detachScript", {
+                actor = self,
+                script = SCRIPT_PATH,
+            })
             core.sendGlobalEvent("BestFriendsForever_detachScript", {
                 actor = self,
                 script = "scripts/BestFriendsForever/followerScripts/teleport.lua",

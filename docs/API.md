@@ -12,6 +12,7 @@ The API is used mostly for adding UI elements to existing menus, altering the cu
 - [Interfaces](#interfaces)
   - [Downed followers](#downed-followers)
   - [Follower icons](#follower-icons)
+  - [Follower icon highlights](#follower-icon-highlights)
   - [Tooltip fields](#tooltip-fields)
   - [Raw UI access](#raw-ui-access)
 - [Follower Menu](#follower-menu)
@@ -29,7 +30,6 @@ The built-in extension points use the defaults and reserved names below. They ma
 | `summon`       |   3   |
 | `diseases`     |   4   |
 | `statDamage`   |   5   |
-| `injuries`     |   6   |
 
 Use fractional order values such as `1.5` to insert a field between built-ins. Field names are unique exact strings, so they can be overriden.
 
@@ -79,7 +79,11 @@ BestFriendsForever_followerDown
 BestFriendsForever_followerUp
 ```
 
+A downed follower that dies also broadcasts `BestFriendsForever_followerUp` as it leaves the downed state.
+
 ## Interfaces
+
+The current interface version is `8`.
 
 ### Downed followers
 
@@ -108,9 +112,23 @@ I.BestFriendsForever.registerFollowerIconSuffix {
 }
 ```
 
+### Follower icon highlights
+
+`registerFollowerIconHighlight()` adds a predicate that can turn a follower icon red for conditions other than BFF's built-in diseases and stat damage. Register a unique `name` and a `predicate(followerState, followerData)`; BFF evaluates predicates during each HUD update and highlights the icon when any predicate returns true. Re-registering the same name replaces the previous predicate. Registrations are not persisted, so register them again in `onInit`, `onLoad`, or `onActive`.
+
+```lua
+-- Scope: Player
+I.BestFriendsForever.registerFollowerIconHighlight {
+    name = "MyMod_warning",
+    predicate = function(followerState, followerData)
+        return followerData.down
+    end,
+}
+```
+
 ### Tooltip fields
 
-`registerFollowerTooltipField()` adds information to BFF's follower tooltips without taking ownership of the HUD. Give each field a unique `name`, optionally set a numeric `order` (default `100`; built-ins use `1`-`6`, decimals allowed), and provide either `getText` or `getLayout`. Text fields can also set `header = true` to use the header template. Fields can be registered at any time; BFF rebuilds the tooltip.
+`registerFollowerTooltipField()` adds information to BFF's follower tooltips without taking ownership of the HUD. Give each field a unique `name`, optionally set a numeric `order` (default `100`; built-ins use `1`-`5`, decimals allowed), and provide either `getText` or `getLayout`. Text fields can also set `header = true` to use the header template. Fields can be registered at any time; BFF rebuilds the tooltip.
 
 `getText(followerState, followerData)` receives the FDU state and BFF's read-only follower data, and returns text or nil; nil hides the field.
 

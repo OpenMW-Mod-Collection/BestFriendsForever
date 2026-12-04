@@ -6,7 +6,7 @@
 - Added Follower Icons (thx butts)
 - Added unique Follower Icons for Biz'Kuitz, Julan and Tetra the Pack Guar
 - Added Tooltips to follower widgets
-- Added follower Interaction Menu with a few default features: Companion Share, Wait Here, Follower Info and Repair Gear and Stats
+- Added follower Interaction Menu with a few default features: Companion Share, Wait Here, Follower Info and Repair Gear
 - New unique and conditional icons, tooltip fields and interaction menu buttons can be added via public API
 - Complete overhaul of the mod's settings
 - Added settigns presets

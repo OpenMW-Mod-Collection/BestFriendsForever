@@ -7,6 +7,7 @@ local storage = require("openmw.storage")
 local followerHUD = require("scripts.BestFriendsForever.ui.hud")
 local followerTooltip = require("scripts.BestFriendsForever.ui.tooltip")
 local iconsUI = require("scripts.BestFriendsForever.ui.follower.icons")
+local followerHighlights = require("scripts.BestFriendsForever.utils.followerHighlights")
 local settingsCache = require("scripts.BestFriendsForever.utils.settingsCache")
 
 local sectionWrapper
@@ -56,6 +57,11 @@ local function registerFollowerTooltipField(definition)
     followerHUD.rebuildTooltip()
 end
 
+local function registerFollowerIconHighlight(definition)
+    followerHighlights.register(definition)
+    followerHUD.rebuild()
+end
+
 local function setPosSettings(x, y)
     sectionWrapper:set("position", { posX = x, posY = y })
 end
@@ -93,6 +99,7 @@ return {
     interface = {
         setPosSettings = setPosSettings,
         registerFollowerIconSuffix = iconsUI.registerFollowerIconSuffix,
+        registerFollowerIconHighlight = registerFollowerIconHighlight,
         registerFollowerTooltipField = registerFollowerTooltipField,
     },
 }

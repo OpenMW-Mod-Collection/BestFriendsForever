@@ -16,7 +16,7 @@ In short, BFFs features can be split into 3 groups:
 1. Utility Scripts
     - **Teleportation** - your followers will teleport to you anywhere and everywhere
     - **Catch Up** - your followers will always keep up with you
-    - **Immortality** - instead of dying, your followers will fall on the ground until the end of combat. Additionally, they can get temporary injuries (check Injuries for details)
+    - **Immortality** - instead of dying, your followers will fall on the ground until the end of combat. Install BFFInjuries for temporary injuries and a chance of death
     - **Call keybind** - will teleport all your followers to you. Usually, out of your way
     - **Ward** - automatic disease curing and stat restoration (cheat zone, disabled by default)
 2. Follower HUD
@@ -36,57 +36,7 @@ Each feature, as always, as configurable as reasonably possible.
 
 ### Injuries
 
-To balance things out and maybe even introduce new roleplay options, when followers get downed thanks to Immortality script, they will:
-
-- **Get a Minor Injury for 10 minutes (80%)** - they aren't severe, but still make you pay more attention to your follower in combat if you decide to push further
-- **Get a Major Injury for 7 days (15%)** - they are really bad and majorly render your follower barely capable of fighting if you get the right injury. It's advised to send your followers home, to an inn or to your base of operations to not make matters even worse
-- **Die (5%)** - self-explanatory
-
-<div align="center">
-
-*Active injuries appear in the follower tooltip and turn the follower icon red.*
-
-<img src=""> 
-
-*Different injuries can stack too!*
-
-</div>
-
-Chances are configurable, but the time is not. Unless you want to edit the files manually where I can only wish you good luck.
-
-<details>
-
-<summary>List of Minor Injuries</summary>
-
-- **Winded**: Max Fatigue -50% (MAX)
-- **Bruised Ribs**: Drain Endurance 15, Max Fatigue -25% (MAX)
-- **Sprained Ankle**: Drain Speed 20, Drain Acrobatics 40
-- **Jarred Wrist**: Drain Agility 15, Drain Strength 10
-- **Dazed**: Blind 20
-- **Rattled**: Drain Willpower 20, Max Magicka -30% (MAX)
-- **Ringing Ears**: Sound 20, Drain Willpower 10
-- **Singed**: Weakness to Fire 25%, Drain Endurance 10
-- **Stumbling**: a 1s paralyze or knockdown every 45-90 seconds (STAG)
-- **Skittish**: a 10s Demoralize every 60-120 seconds (DEM)
-
-</details>
-
-<details>
-
-<summary>List of Major Injuries</summary>
-
-- **Broken Leg**: Drain Speed 60, Drain Acrobatics 100, Drain Athletics 60, Burden 100
-- **Broken Sword Arm**: Drain Strength 50, Drain Agility 40, Drain Long Blade, Short Blade, Axe, Blunt Weapon, and Spear 50 each, Drain Block 50
-- **Shattered Ribs**: Drain Endurance 50, Max Fatigue -75% (MAX), Max Health -25% (MAX)
-- **Severe Concussion**: Drain Intelligence 50, Drain Willpower 50, Blind 40, and a 1s paralyze or knockdown every 20-40 seconds (STAG)
-- **Crushed Hand**: Drain Agility 60, Drain Strength 30, Drain Block 100, Drain Marksman 60, Burden 50
-- **Maimed Eye**: Blind 50, Drain Marksman 60, Drain Agility 20
-- **Festering Wound**: Weakness to Common Disease 100%, Weakness to Blight Disease 50%, Max Health -40% (MAX), Drain Endurance 20
-- **Burnt-Out Channels**: Max Magicka -80% (MAX), Stunted Magicka, Silence, Drain Willpower 30
-- **Broken Nerve**: Drain Willpower 40, Weakness to Magicka 30%, and a 15s Demoralize every 30-60 seconds (DEM)
-- **Raw Burns**: Weakness to Fire 75%, Weakness to Frost 40%, Weakness to Shock 40%, Max Health -30% (MAX), Drain Endurance 30
-
-</details>
+Injuries live in the separate **BFFInjuries** addon. BFF only knocks followers down and revives them; BFFInjuries decides whether a downed follower gets a minor injury, a major injury, or dies.
 
 ## Compatibility
 
@@ -118,6 +68,7 @@ Load Best Friends Forever as high as possible in the load order - before any mod
 
 - OpenMW 0.52 or newer
 - [Follower Detection Util](https://www.nexusmods.com/morrowind/mods/58053) version 3.1 - Load before BFF
+- **BFFInjuries** (optional) - injuries, major injuries, and the death outcome for downed followers
 
 ## Recommended Mods
 
