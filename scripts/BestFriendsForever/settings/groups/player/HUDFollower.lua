@@ -2,7 +2,7 @@
 local I = require("openmw.interfaces")
 local util = require("openmw.util")
 
-local common = require("scripts.BestFriendsForever.settings.common")
+local common = require("scripts.BestFriendsForever.settings.shared")
 local followerIconPacks = require("scripts.BestFriendsForever.utils.followerIconPacks")
 
 I.Settings.registerGroup {
@@ -20,6 +20,7 @@ I.Settings.registerGroup {
             renderer = "multiCheckbox_V1",
             default = {
                 name = true,
+                subheader = true,
                 health = true,
                 magicka = true,
                 fatigue = true,
@@ -29,6 +30,7 @@ I.Settings.registerGroup {
                 l10n = "BestFriendsForever_settings",
                 keys = {
                     "name",
+                    "subheader",
                     "health",
                     "magicka",
                     "fatigue",
@@ -52,6 +54,21 @@ I.Settings.registerGroup {
             default = "Center",
         },
         {
+            key = "subheaderDisplayMode",
+            name = "subheaderDisplayMode_name",
+            renderer = "SuperSelect3",
+            default = "Level - Class/Creature Type",
+            argument = {
+                l10n = "BestFriendsForever_settings",
+                items = {
+                    "Level",
+                    "Class/Creature Type",
+                    "Level - Class/Creature Type",
+                },
+                width = 240,
+            },
+        },
+        {
             key = "nameTextSize",
             name = "nameTextSize_name",
             renderer = "SuperSlider6",
@@ -59,6 +76,19 @@ I.Settings.registerGroup {
             argument = {
                 min = 1,
                 default = 16,
+                showDefaultMark = true,
+                showResetButton = true,
+                tinyReset = true,
+            },
+        },
+        {
+            key = "subheaderTextSize",
+            name = "subheaderTextSize_name",
+            renderer = "SuperSlider6",
+            default = 14,
+            argument = {
+                min = 1,
+                default = 14,
                 showDefaultMark = true,
                 showResetButton = true,
                 tinyReset = true,
@@ -273,6 +303,15 @@ I.Settings.registerGroup {
             name = "nameColor_name",
             renderer = "SuperColorPicker2",
             default = util.color.hex("eee2c9"),
+            argument = {
+                presetColors = common.presetColors,
+            },
+        },
+        {
+            key = "subheaderColor",
+            name = "subheaderColor_name",
+            renderer = "SuperColorPicker2",
+            default = util.color.hex("d9c99d"),
             argument = {
                 presetColors = common.presetColors,
             },

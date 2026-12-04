@@ -3,7 +3,6 @@
 local I = require("openmw.interfaces")
 local deps = require("scripts.BestFriendsForever.utils.dependencyChecker")
 
--- Fail fast before touching follower state or UI APIs.
 local FDU = I.FollowerDetectionUtil
 deps.checkAll("Best Friends Forever", "Sosnoviy Bor's Mods", nil, {
     {
@@ -17,12 +16,12 @@ deps.checkAll("Best Friends Forever", "Sosnoviy Bor's Mods", nil, {
 local api = require("scripts.BestFriendsForever.ui.api")
 
 local handlerList = {
-    require("scripts.BestFriendsForever.playerHandlers.combat"),
-    require("scripts.BestFriendsForever.playerHandlers.teleport"),
-    require("scripts.BestFriendsForever.playerHandlers.menu"),
-    require("scripts.BestFriendsForever.playerHandlers.repair"),
-    require("scripts.BestFriendsForever.playerHandlers.hud"),
-    require("scripts.BestFriendsForever.playerHandlers.followerStats"),
+    require("scripts.BestFriendsForever.handlers.player.combat"),
+    require("scripts.BestFriendsForever.handlers.player.teleport"),
+    require("scripts.BestFriendsForever.handlers.player.menu"),
+    require("scripts.BestFriendsForever.handlers.player.repair"),
+    require("scripts.BestFriendsForever.handlers.player.hud"),
+    require("scripts.BestFriendsForever.handlers.player.followerStats"),
 }
 local combat = handlerList[1]
 local teleport = handlerList[2]

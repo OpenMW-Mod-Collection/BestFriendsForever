@@ -1,3 +1,4 @@
+---@diagnostic disable: need-check-nil, undefined-field
 ---@omw-context player
 local I = require("openmw.interfaces")
 local types = require("openmw.types")

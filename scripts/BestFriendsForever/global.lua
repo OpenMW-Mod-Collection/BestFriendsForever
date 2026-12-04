@@ -1,9 +1,9 @@
 ---@diagnostic disable: undefined-field
 ---@omw-context global
 local handlers = {
-    require("scripts.BestFriendsForever.globalHandlers.customScript"),
-    require("scripts.BestFriendsForever.globalHandlers.wait"),
-    require("scripts.BestFriendsForever.globalHandlers.repair"),
+    require("scripts.BestFriendsForever.handlers.global.customScript"),
+    require("scripts.BestFriendsForever.handlers.global.wait"),
+    require("scripts.BestFriendsForever.handlers.global.repair"),
 }
 
 local eventHandlers = {

@@ -132,12 +132,19 @@ keepSummonsAtBottom_name: Keep Summon Widgets at the Bottom
 "By level": By level
 "By max health": By max health
 name: Follower Name
+subheader: Follower Subheader
 health: Health
 magicka: Magicka
 fatigue: Fatigue
 icons: Icons
+subheaderDisplayMode_name: Subheader Content
 nameTextSize_name: Name Font Size
+subheaderTextSize_name: Subheader Font Size
 nameColor_name: Name Color
+subheaderColor_name: Subheader Color
+Level: Level
+"Class/Creature Type": Class / Creature Type
+"Level - Class/Creature Type": Level - Class / Creature Type
 uiAlign_name: Element Horizontal Alignment
 uiAlign_desc: To which side the shortest horizontal element will stick.
 healthBarColor_name: Health Bar Color

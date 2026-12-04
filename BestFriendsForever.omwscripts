@@ -1,10 +1,10 @@
-MENU: scripts/BestFriendsForever/settingsRenderers/superSlider6.lua
-MENU: scripts/BestFriendsForever/settingsRenderers/multiSlider.lua
-MENU: scripts/BestFriendsForever/settingsRenderers/textSet.lua
-MENU: scripts/BestFriendsForever/settingsRenderers/colorPicker.lua
-MENU: scripts/BestFriendsForever/settingsRenderers/multiInput.lua
-MENU: scripts/BestFriendsForever/settingsRenderers/multiCheckbox.lua
-MENU: scripts/BestFriendsForever/settingsRenderers/superSelect3.lua
+MENU: scripts/BestFriendsForever/settings/renderers/superSlider6.lua
+MENU: scripts/BestFriendsForever/settings/renderers/multiSlider.lua
+MENU: scripts/BestFriendsForever/settings/renderers/textSet.lua
+MENU: scripts/BestFriendsForever/settings/renderers/colorPicker.lua
+MENU: scripts/BestFriendsForever/settings/renderers/multiInput.lua
+MENU: scripts/BestFriendsForever/settings/renderers/multiCheckbox.lua
+MENU: scripts/BestFriendsForever/settings/renderers/superSelect3.lua
 
 PLAYER: scripts/BestFriendsForever/settingsPlayer.lua
 GLOBAL: scripts/BestFriendsForever/settingsGlobal.lua

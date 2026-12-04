@@ -6,10 +6,14 @@ local ui = require("openmw.ui")
 local I = require("openmw.interfaces")
 local async = require("openmw.async")
 local types = require("openmw.types")
+local core = require("openmw.core")
 
 local iconsUI = require("scripts.BestFriendsForever.ui.follower.icons")
 local barsUI = require("scripts.BestFriendsForever.ui.follower.bars")
 local followerMenu = require("scripts.BestFriendsForever.ui.menu")
+local commonUI = require("scripts.BestFriendsForever.utils.commonUI")
+
+local l10n = core.l10n("BestFriendsForever_ui")
 
 local interval = { template = I.MWUI.templates.interval }
 local sideToAlignment = {
@@ -17,6 +21,42 @@ local sideToAlignment = {
     Center = "Center",
     Right = "End",
 }
+
+local function getSubheaderText(actor, mode)
+    local level = 1
+    local levelStat = types.Actor.stats.level(actor)
+    if levelStat and levelStat.current then
+        level = math.floor(levelStat.current)
+    end
+    local levelText = l10n("followerSubheader_level", { level = level })
+
+    local role
+    if types.NPC.objectIsInstance(actor) then
+        local npcRecord = types.NPC.records[actor.recordId]
+        local classRecord = npcRecord and types.NPC.classes.records[npcRecord.class]
+        role = classRecord and classRecord.name or nil
+    elseif types.Creature.objectIsInstance(actor) then
+        local creatureRecord = types.Creature.records[actor.recordId]
+        if creatureRecord then
+            role = commonUI.creatureTypeLabels[creatureRecord.type] or creatureRecord.type or creatureRecord.name
+        end
+    end
+
+    if mode == "Level" then
+        return levelText
+    elseif mode == "Class/Creature Type" then
+        if role and role ~= "" then
+            return role
+        end
+        return levelText
+    end
+
+    if role and role ~= "" then
+        return levelText .. " - " .. role
+    end
+    return levelText
+end
+
 local STAT_DEFINITIONS = {
     {
         name = "health",
@@ -203,9 +243,9 @@ local function createLayout(followerState, fData, settings, showTooltip, hideToo
         content = ui.content(dataContent),
     }
 
-    local followerContent = { dataFlex }
+    local followerContent = {}
     if enabledElements.name then
-        table.insert(followerContent, 1, {
+        followerContent[#followerContent + 1] = {
             name = "followerName",
             template = I.MWUI.templates.textNormal,
             props = {
@@ -214,9 +254,32 @@ local function createLayout(followerState, fData, settings, showTooltip, hideToo
                 textShadow = true,
                 textColor = settings.nameColor,
             },
-        })
-        table.insert(followerContent, 2, interval)
+        }
     end
+
+    local showSubheader = enabledElements.subheader ~= false
+    if showSubheader then
+        if enabledElements.name then
+            followerContent[#followerContent + 1] = {
+                props = { size = v2(0, 2) },
+            }
+        end
+        followerContent[#followerContent + 1] = {
+            name = "followerSubheader",
+            template = I.MWUI.templates.textNormal,
+            props = {
+                text = getSubheaderText(follower, settings.subheaderDisplayMode),
+                textSize = settings.subheaderTextSize,
+                textShadow = true,
+                textColor = settings.subheaderColor,
+            },
+        }
+    end
+
+    if enabledElements.name or showSubheader then
+        followerContent[#followerContent + 1] = interval
+    end
+    followerContent[#followerContent + 1] = dataFlex
 
     local followerFlex = {
         name = "followerFlex_V1",

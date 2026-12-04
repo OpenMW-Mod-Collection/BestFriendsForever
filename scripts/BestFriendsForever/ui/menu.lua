@@ -12,7 +12,7 @@ local l10n = core.l10n("BestFriendsForever_ui")
 local settingsCache = require("scripts.BestFriendsForever.utils.settingsCache")
 local rawUIMutators = require("scripts.BestFriendsForever.utils.rawUIMutators")
 local commonUI = require("scripts.BestFriendsForever.utils.commonUI")
-local statsWindow = require("scripts.BestFriendsForever.ui.menuItems.statsWindow")
+local statsWindow = require("scripts.BestFriendsForever.ui.api.defaults.menuItems.statsWindow")
 
 local OUTER_MARGIN = commonUI.Sizes.BOX_OUTER_PADDING
 
