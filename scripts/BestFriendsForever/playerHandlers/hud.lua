@@ -5,12 +5,8 @@ local async = require("openmw.async")
 local storage = require("openmw.storage")
 
 local followerHUD = require("scripts.BestFriendsForever.ui.hud")
-local followerTooltip = require("scripts.BestFriendsForever.ui.tooltip")
-local iconsUI = require("scripts.BestFriendsForever.ui.follower.icons")
-local followerHighlights = require("scripts.BestFriendsForever.utils.followerHighlights")
 local settingsCache = require("scripts.BestFriendsForever.utils.settingsCache")
 
-local sectionWrapper
 local settingsWrapper
 local uiUpdateAccumulator
 
@@ -52,20 +48,6 @@ local function onFollowerListUpdated(data)
     end
 end
 
-local function registerFollowerTooltipField(definition)
-    followerTooltip.registerField(definition)
-    followerHUD.rebuildTooltip()
-end
-
-local function registerFollowerIconHighlight(definition)
-    followerHighlights.register(definition)
-    followerHUD.rebuild()
-end
-
-local function setPosSettings(x, y)
-    sectionWrapper:set("position", { posX = x, posY = y })
-end
-
 local function markFollowerDown(data)
     local followerData = followerHUD.followerData[data.follower.id]
     if followerData then
@@ -80,8 +62,7 @@ local function markFollowerUp(data)
     end
 end
 
-sectionWrapper = storage.playerSection("SettingsBestFriendsForever_HUDWrapper")
-settingsWrapper = settingsCache.new(sectionWrapper, async)
+settingsWrapper = settingsCache.new(storage.playerSection("SettingsBestFriendsForever_HUDWrapper"), async)
 uiUpdateAccumulator = settingsWrapper.pollingRate
 
 if settingsWrapper.enable then
@@ -96,10 +77,4 @@ return {
     onUiModeChanged = onUiModeChanged,
     onFollowerListUpdated = onFollowerListUpdated,
     frame = updateHUD,
-    interface = {
-        setPosSettings = setPosSettings,
-        registerFollowerIconSuffix = iconsUI.registerFollowerIconSuffix,
-        registerFollowerIconHighlight = registerFollowerIconHighlight,
-        registerFollowerTooltipField = registerFollowerTooltipField,
-    },
 }

@@ -4,9 +4,9 @@ local I = require("openmw.interfaces")
 local self = require("openmw.self")
 
 local CombatTracker = require("scripts.BestFriendsForever.utils.combatTracker")
+local downedFollowers = require("scripts.BestFriendsForever.ui.api.downedFollowers")
 
 local combatTracker
-local downedFollowers = {}
 local followers = I.FollowerDetectionUtil.getFollowerList()
 
 local function isPlayerGroupInCombat()
@@ -32,7 +32,7 @@ local function onCombatLeave()
         return
     end
 
-    for _, follower in pairs(downedFollowers) do
+    for _, follower in pairs(downedFollowers.get()) do
         if follower:isValid() then
             follower:sendEvent("BestFriendsForever_combatEnded")
         end
@@ -44,7 +44,7 @@ local function onCombatEnter()
         return
     end
 
-    for _, follower in pairs(downedFollowers) do
+    for _, follower in pairs(downedFollowers.get()) do
         if follower:isValid() then
             follower:sendEvent("BestFriendsForever_setCombatStatus", true)
         end
@@ -69,7 +69,7 @@ local function notifyCombatants(data, eventName)
 end
 
 local function followerDown(data, updateCombatStatus)
-    downedFollowers[data.follower.id] = data.follower
+    downedFollowers.get()[data.follower.id] = data.follower
     if updateCombatStatus ~= false then
         data.follower:sendEvent(
             "BestFriendsForever_setCombatStatus",
@@ -80,7 +80,7 @@ local function followerDown(data, updateCombatStatus)
 end
 
 local function followerUp(data)
-    downedFollowers[data.follower.id] = nil
+    downedFollowers.get()[data.follower.id] = nil
     notifyCombatants(data, "BestFriendsForever_followerUp")
 end
 
@@ -89,9 +89,9 @@ local function onFollowerListUpdated(data)
 end
 
 local function onLoad(data)
-    downedFollowers = data.downedFollowers or downedFollowers
+    downedFollowers.set(data.downedFollowers or downedFollowers.get())
 
-    for _, downedFollower in pairs(downedFollowers) do
+    for _, downedFollower in pairs(downedFollowers.get()) do
         followerDown({ follower = downedFollower }, false)
     end
     onCombatEnter()
@@ -114,13 +114,8 @@ return {
     end,
     onSave = function()
         return {
-            downedFollowers = downedFollowers,
+            downedFollowers = downedFollowers.get(),
         }
     end,
     onLoad = onLoad,
-    interface = {
-        getDownedFollowers = function()
-            return downedFollowers
-        end,
-    },
 }

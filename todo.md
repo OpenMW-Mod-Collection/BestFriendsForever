@@ -8,7 +8,8 @@
     - [ ] level - class/creature type
 - [x] Decouple injuries back. Injuries moved to BFFInjuries; BFF only downs followers.
 - [x] Finish waitUntilCombatEnds and upDelay reordering
-- [ ] Merge followerHighlights.lua into icons file
+- [x] Merge followerHighlights.lua into icons file
+- [x] Move `I.BestFriendsForever` assembly and built-in registrations to `ui/api`
 - [ ] Add right-sided presets
 
 - [ ] Check compatibility with the Vivec Lighthouse quest?

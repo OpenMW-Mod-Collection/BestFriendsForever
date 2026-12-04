@@ -11,7 +11,6 @@ local storage = require("openmw.storage")
 
 local settingsCache = require("scripts.BestFriendsForever.utils.settingsCache")
 local followerIconPacks = require("scripts.BestFriendsForever.utils.followerIconPacks")
-local followerHighlights = require("scripts.BestFriendsForever.utils.followerHighlights")
 
 local defaultIconSize = 32
 local skillThreshold = 30
@@ -38,6 +37,8 @@ local iconsUI = {}
 local ruleConditions = {}
 ---@type string[]
 local ruleSuffixes = {}
+---@type table<string, fun(followerState: table, followerData: table): boolean|nil>
+local highlightPredicates = {}
 local tooltipSettings = settingsCache.new(storage.playerSection("SettingsBestFriendsForever_tooltip"), async)
 
 ---@param settings table
@@ -99,10 +100,6 @@ local specializationSkills = {
 
 ---@class FollowerIcon
 ---@field path string
-
----@class FollowerIconSuffixSpec
----@field suffix string
----@field rule fun(actor: openmw.GObject): boolean|nil
 
 ---@param path string
 ---@return openmw.ui.TextureResource
@@ -232,13 +229,22 @@ local function hasDamagedStats(fData)
     return false
 end
 
+local function anyHighlight(followerState, followerData)
+    for _, predicate in pairs(highlightPredicates) do
+        if predicate(followerState, followerData) then
+            return true
+        end
+    end
+    return false
+end
+
 local function shouldHighlight(fData)
     local toggles = tooltipSettings.enabledFields or {}
     local showDiseases = toggles.diseases ~= false
     local showStatDamage = toggles.statDamage ~= false
     return (showDiseases and hasDisease(fData))
         or (showStatDamage and hasDamagedStats(fData))
-        or followerHighlights.any(fData.followerState, fData)
+        or anyHighlight(fData.followerState, fData)
 end
 
 ---@param name string
@@ -440,33 +446,21 @@ iconsUI.renderCombat = function(actor, size)
     return slot
 end
 
----@param suffix string
----@return string
-local function normalizeSuffix(suffix)
-    if type(suffix) ~= "string" then
-        error("registerFollowerIconSuffix: suffix must be a non-empty key", 3)
-    end
-    local key = suffix:gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " ")
-    if key == "" or not key:match("^[%w_ ]+$") then
-        error("registerFollowerIconSuffix: suffix must be a non-empty key", 3)
-    end
-    return key:lower()
-end
-
 --- Provide a rule for a rule_* suffix.
----@param spec FollowerIconSuffixSpec
-iconsUI.registerFollowerIconSuffix = function(spec)
-    local suffix = normalizeSuffix(spec.suffix)
-    local rule = spec.rule
-    if type(rule) ~= "function" then
-        error("registerFollowerIconSuffix requires a rule function", 3)
-    end
-
+---@param suffix string
+---@param rule fun(actor: openmw.GObject): boolean|nil
+iconsUI.addSuffixRule = function(suffix, rule)
     iconGeneration = iconGeneration + 1
     if ruleConditions[suffix] == nil then
         ruleSuffixes[#ruleSuffixes + 1] = suffix
     end
     ruleConditions[suffix] = rule
+end
+
+---@param name string
+---@param predicate fun(followerState: table, followerData: table): boolean|nil
+iconsUI.addHighlight = function(name, predicate)
+    highlightPredicates[name] = predicate
 end
 
 ---@param fData FollowerData
@@ -573,38 +567,5 @@ iconsUI.updateIcons = function(fData, settings)
 
     container.props.visible = true
 end
-
----@param actor openmw.GObject
----@return boolean
-local function isAnimunculus(actor)
-    if not types.Creature.objectIsInstance(actor) then return false end
-    local record = types.Creature.records[actor.recordId]
-    return record.bloodType == 2 and record.soulValue == 0
-end
-
--- Priority: slightly special. Order-dependent: first matching rule wins.
-iconsUI.registerFollowerIconSuffix {
-    suffix = "animunculi_summoned",
-    rule = function(actor)
-        return isAnimunculus(actor) and I.FollowerDetectionUtil.isSummon(actor)
-    end,
-}
-iconsUI.registerFollowerIconSuffix {
-    suffix = "animunculi",
-    rule = isAnimunculus,
-}
-iconsUI.registerFollowerIconSuffix {
-    suffix = "slave",
-    rule = function(actor)
-        if not types.NPC.objectIsInstance(actor) then
-            return false
-        end
-        local eq = types.NPC.getEquipment(actor)
-        local leftGauntlet = eq[types.NPC.EQUIPMENT_SLOT.LeftGauntlet]
-        local rightGauntlet = eq[types.NPC.EQUIPMENT_SLOT.RightGauntlet]
-        return leftGauntlet == "slave_bracer_left"
-            or rightGauntlet == "slave_bracer_right"
-    end,
-}
 
 return iconsUI

@@ -6,6 +6,8 @@ local hudUI = require("scripts.BestFriendsForever.ui.hud")
 local menuUI = require("scripts.BestFriendsForever.ui.menu")
 local rawUIMutators = require("scripts.BestFriendsForever.utils.rawUIMutators")
 
+local rawUI = {}
+
 local function followerId(actorOrId)
     if type(actorOrId) == "string" then
         return actorOrId
@@ -37,12 +39,10 @@ local function rebuildRawUI()
     menuUI.rebuild()
 end
 
-return {
-    interface = {
-        getRawUI = getRawUI,
-        getFollowerWidget = getFollowerWidget,
-        refreshRawUI = refreshRawUI,
-        rebuildRawUI = rebuildRawUI,
-        registerRawUIMutator = rawUIMutators.register,
-    },
-}
+rawUI.getRawUI = getRawUI
+rawUI.getFollowerWidget = getFollowerWidget
+rawUI.refreshRawUI = refreshRawUI
+rawUI.rebuildRawUI = rebuildRawUI
+rawUI.registerRawUIMutator = rawUIMutators.register
+
+return rawUI

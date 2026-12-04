@@ -14,13 +14,14 @@ deps.checkAll("Best Friends Forever", "Sosnoviy Bor's Mods", nil, {
     },
 })
 
+local api = require("scripts.BestFriendsForever.ui.api")
+
 local handlerList = {
     require("scripts.BestFriendsForever.playerHandlers.combat"),
     require("scripts.BestFriendsForever.playerHandlers.teleport"),
     require("scripts.BestFriendsForever.playerHandlers.menu"),
     require("scripts.BestFriendsForever.playerHandlers.repair"),
     require("scripts.BestFriendsForever.playerHandlers.hud"),
-    require("scripts.BestFriendsForever.playerHandlers.rawUI"),
     require("scripts.BestFriendsForever.playerHandlers.followerStats"),
 }
 local combat = handlerList[1]
@@ -28,6 +29,10 @@ local teleport = handlerList[2]
 local menu = handlerList[3]
 local repair = handlerList[4]
 local hud = handlerList[5]
+
+for _, handler in ipairs(handlerList) do
+    assert(handler.interface == nil, "Player handlers must not export interface members; declare them in ui/api.lua")
+end
 
 local eventHandlers = {}
 local reservedEvents = {
@@ -109,14 +114,6 @@ local function onLoad(data)
     end
 end
 
-local interface = { version = 8 }
-for _, handler in ipairs(handlerList) do
-    for key, value in pairs(handler.interface or {}) do
-        assert(interface[key] == nil, "Duplicate BFF player interface member: " .. key)
-        interface[key] = value
-    end
-end
-
 return {
     engineHandlers = {
         onUpdate = onUpdate,
@@ -125,5 +122,5 @@ return {
     },
     eventHandlers = eventHandlers,
     interfaceName = "BestFriendsForever",
-    interface = interface,
+    interface = api.interface,
 }

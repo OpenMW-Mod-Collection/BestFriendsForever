@@ -12,9 +12,6 @@ local l10n = core.l10n("BestFriendsForever_ui")
 local settingsCache = require("scripts.BestFriendsForever.utils.settingsCache")
 local rawUIMutators = require("scripts.BestFriendsForever.utils.rawUIMutators")
 local commonUI = require("scripts.BestFriendsForever.utils.commonUI")
-local companionShare = require("scripts.BestFriendsForever.ui.menuItems.companionShare")
-local wait = require("scripts.BestFriendsForever.ui.menuItems.wait")
-local repairGear = require("scripts.BestFriendsForever.ui.menuItems.repairGear")
 local statsWindow = require("scripts.BestFriendsForever.ui.menuItems.statsWindow")
 
 local OUTER_MARGIN = commonUI.Sizes.BOX_OUTER_PADDING
@@ -353,10 +350,5 @@ function followerMenu.onFollowerListUpdated(followers)
 end
 
 settings = settingsCache.new(storage.playerSection("SettingsBestFriendsForever_menuGeneral"), async)
-
-followerMenu.registerButton(companionShare)
-followerMenu.registerButton(wait)
-followerMenu.registerButton(repairGear)
-followerMenu.registerButton(statsWindow)
 
 return followerMenu

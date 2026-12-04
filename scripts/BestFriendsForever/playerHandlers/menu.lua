@@ -12,7 +12,4 @@ return {
     },
     onUiModeChanged = followerMenu.onUiModeChanged,
     onFollowerListUpdated = followerMenu.onFollowerListUpdated,
-    interface = {
-        registerFollowerMenuButton = followerMenu.registerButton,
-    },
 }
