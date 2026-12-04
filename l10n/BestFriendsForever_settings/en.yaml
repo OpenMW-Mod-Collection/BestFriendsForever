@@ -8,8 +8,10 @@ page_HUD_description: |
 hudPresets_groupName: HUD Presets
 hudPreset_name: HUD Preset
 attendMe: Attend Me
-authorsChoice: "Author's Choice"
-compact: Compact
+authorsChoice: "Author's Choice (L)"
+authorsChoiceRight: "Author's Choice (R)"
+compact: "Compact (L)"
+compactRight: "Compact (R)"
 page_Menu_name: "Best Friends Forever: Menu"
 page_Menu_description: |
   Settings for everything Interaction Menu.

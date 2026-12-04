@@ -10,7 +10,7 @@
 - [x] Finish waitUntilCombatEnds and upDelay reordering
 - [x] Merge followerHighlights.lua into icons file
 - [x] Move `I.BestFriendsForever` assembly and built-in registrations to `ui/api`
-- [ ] Add right-sided presets
+- [x] Add right-sided presets
 
 - [ ] Check compatibility with the Vivec Lighthouse quest?
 - [ ] Bug: Follower refuses to come through a door. When leaving cell, they no longer treated as follower https://www.nexusmods.com/morrowind/mods/59384?tab=posts&comment_id=180735519
