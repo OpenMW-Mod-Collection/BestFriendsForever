@@ -54,21 +54,6 @@ I.Settings.registerGroup {
             default = "Center",
         },
         {
-            key = "subheaderDisplayMode",
-            name = "subheaderDisplayMode_name",
-            renderer = "SuperSelect3",
-            default = "Level - Class/Creature Type",
-            argument = {
-                l10n = "BestFriendsForever_settings",
-                items = {
-                    "Level",
-                    "Class/Creature Type",
-                    "Level - Class/Creature Type",
-                },
-                width = 240,
-            },
-        },
-        {
             key = "nameTextSize",
             name = "nameTextSize_name",
             renderer = "SuperSlider6",
@@ -92,6 +77,21 @@ I.Settings.registerGroup {
                 showDefaultMark = true,
                 showResetButton = true,
                 tinyReset = true,
+            },
+        },
+        {
+            key = "subheaderDisplayMode",
+            name = "subheaderDisplayMode_name",
+            renderer = "SuperSelect3",
+            default = "Level - Class/Creature Type",
+            argument = {
+                l10n = "BestFriendsForever_settings",
+                items = {
+                    "Level",
+                    "Class/Creature Type",
+                    "Level - Class/Creature Type",
+                },
+                width = 240,
             },
         },
         {

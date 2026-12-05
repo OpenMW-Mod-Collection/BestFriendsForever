@@ -224,10 +224,17 @@ I.Settings.registerRenderer('multiInput_V1', function(input, set, args)
         end
     end
 
-    return {
+    local result = {
         type = ui.TYPE.Flex,
         content = ui.content({
             body,
         }),
     }
+    if args.disabled then
+        result = {
+            template = I.MWUI.templates.disabled,
+            content = ui.content({ result }),
+        }
+    end
+    return result
 end)

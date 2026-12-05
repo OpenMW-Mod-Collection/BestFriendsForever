@@ -58,14 +58,13 @@ local presets = PresetManager.register {
             SettingsBestFriendsForever_HUDFollower = {
                 enabledElements = {
                     name = true,
-                    subheader = true,
+                    subheader = false,
                     health = true,
                     magicka = true,
                     fatigue = true,
                     icons = true,
                 },
                 uiAlign = "Left",
-                subheaderDisplayMode = "Level - Class/Creature Type",
                 nameTextSize = 16,
                 barDimensions = {
                     healthWidth = 100,
@@ -97,14 +96,13 @@ local presets = PresetManager.register {
             SettingsBestFriendsForever_HUDFollower = {
                 enabledElements = {
                     name = true,
-                    subheader = true,
+                    subheader = false,
                     health = true,
                     magicka = true,
                     fatigue = true,
                     icons = true,
                 },
                 uiAlign = "Right",
-                subheaderDisplayMode = "Level - Class/Creature Type",
                 nameTextSize = 16,
                 barDimensions = {
                     healthWidth = 100,
@@ -224,6 +222,7 @@ I.Settings.registerGroup {
             argument = {
                 l10n = "BestFriendsForever_settings",
                 items = presets.names(),
+                width = 200,
             },
         },
     },

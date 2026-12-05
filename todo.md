@@ -11,7 +11,11 @@
 - [x] Merge followerHighlights.lua into icons file
 - [x] Move `I.BestFriendsForever` assembly and built-in registrations to `ui/api`
 - [x] Add right-sided presets
-- [ ] Try disabling parts of the settings when toggling features?
+- [x] Disable parts of the settings when toggling features
+  - [x] Per-key greying for bar dimensions, bar labels, and multi-checkboxes
+  - [x] Gate the HUD groups behind the HUD master toggle
+  - [x] Gate global feature groups behind their toggles
+- [ ] Change negative fatigue method of keeping the follower down to the knockdown handler?
 
 - [ ] Check compatibility with the Vivec Lighthouse quest?
 - [ ] Bug: Follower refuses to come through a door. When leaving cell, they no longer treated as follower https://www.nexusmods.com/morrowind/mods/59384?tab=posts&comment_id=180735519

@@ -143,6 +143,14 @@ I.Settings.registerRenderer('multiCheckbox_V1', function(input, set, args)
        and core.l10n(args.l10n)
        or function(key) return key end
 
+   -- argument.disabled: true greys out the whole control, a table greys out
+   -- individual keys (same convention as MultiSlider_V1). Arguments are read
+   -- through StorageSection:get, so table values are read-only userdata proxies.
+   local disabled = args.disabled
+   local wholeDisabled = disabled == true
+   local disabledKind = type(disabled)
+   local perKeyDisabled = disabledKind == "table" or disabledKind == "userdata"
+
    local body = {
       type = ui.TYPE.Flex,
       props = {
@@ -208,7 +216,7 @@ I.Settings.registerRenderer('multiCheckbox_V1', function(input, set, args)
       }
 
       body.content:add(padding)
-      body.content:add({
+      local row = {
          type = ui.TYPE.Flex,
          props = {
             horizontal = true,
@@ -254,13 +262,27 @@ I.Settings.registerRenderer('multiCheckbox_V1', function(input, set, args)
                set(input)
             end),
          },
-      })
+      }
+      if perKeyDisabled and disabled[key] == true then
+         row = {
+            template = I.MWUI.templates.disabled,
+            content = ui.content({ row }),
+         }
+      end
+      body.content:add(row)
    end
 
-   return {
+   local result = {
       type = ui.TYPE.Flex,
       content = ui.content({
          body,
       }),
    }
+   if wholeDisabled then
+      result = {
+         template = I.MWUI.templates.disabled,
+         content = ui.content({ result }),
+      }
+   end
+   return result
 end)

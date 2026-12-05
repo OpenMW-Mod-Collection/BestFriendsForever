@@ -35,3 +35,5 @@ I.Settings.registerPage {
 for _, group in ipairs(groups) do
     require("scripts.BestFriendsForever.settings.groups.player." .. group)
 end
+
+require("scripts.BestFriendsForever.settings.conditional").init(false)

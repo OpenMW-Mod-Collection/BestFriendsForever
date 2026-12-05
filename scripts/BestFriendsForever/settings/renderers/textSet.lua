@@ -163,11 +163,18 @@ I.Settings.registerRenderer('textSet_V1', function(input, set, arg)
         }
     end
 
-    return {
+    local result = {
         type = ui.TYPE.Flex,
         content = ui.content {
             header,
             body,
         },
     }
+    if arg.disabled then
+        result = {
+            template = I.MWUI.templates.disabled,
+            content = ui.content({ result }),
+        }
+    end
+    return result
 end)
