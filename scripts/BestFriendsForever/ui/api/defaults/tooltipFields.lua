@@ -34,7 +34,10 @@ local function getActorRole(followerState)
         return table.concat(role, ", ")
     elseif types.Creature.objectIsInstance(actor) then
         local creatureRecord = types.Creature.records[actor.recordId]
-        local role = commonUI.creatureTypeLabels[creatureRecord.type] or creatureRecord.type or creatureRecord.name or ""
+        local role = commonUI.creatureTypeLabels[creatureRecord.type]
+            or creatureRecord.type
+            or creatureRecord.name
+            or ""
         local baseCreatureId = creatureRecord.baseCreature
         if baseCreatureId ~= creatureRecord.id then
             local baseCreature = types.Creature.records[baseCreatureId]

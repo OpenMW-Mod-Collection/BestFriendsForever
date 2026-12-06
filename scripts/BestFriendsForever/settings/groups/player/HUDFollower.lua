@@ -20,7 +20,7 @@ I.Settings.registerGroup {
             renderer = "multiCheckbox_V1",
             default = {
                 name = true,
-                subheader = true,
+                subheader = false,
                 health = true,
                 magicka = true,
                 fatigue = true,

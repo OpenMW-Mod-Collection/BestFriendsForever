@@ -277,8 +277,10 @@ local function mouseMove(data, elem)
     if math.abs(deltaX) > 3 or math.abs(deltaY) > 3 then
         elem.userData.didDrag = true
     end
-    local newPosition =
-        util.vector2(elem.userData.windowStartPosition.x + deltaX, elem.userData.windowStartPosition.y + deltaY)
+    local newPosition = util.vector2(
+        elem.userData.windowStartPosition.x + deltaX,
+        elem.userData.windowStartPosition.y + deltaY
+    )
     followerHUD.root.layout.props.position = newPosition
 
     followerHUD.root:update()
@@ -395,7 +397,9 @@ local function makeDelimiter()
     if not settingsWrapper.enableBordersAndBg then
         return delimiterPadding
     end
-    return settingsWrapper.hudOrientation == "Horizontal" and verticalDelimiter or horizontalDelimiter
+    return settingsWrapper.hudOrientation == "Horizontal"
+        and verticalDelimiter
+        or horizontalDelimiter
 end
 
 followerHUD.updateRootVisibility = function(uiMode)
@@ -480,7 +484,9 @@ followerHUD.new = function(followers)
     followerHUD.tooltipElement = tooltipUI.create(tooltipLayer)
     followerHUD.followerData = {}
     followerHUD.followerList = {}
-    local downedFollowers = I.BestFriendsForever and I.BestFriendsForever.getDownedFollowers() or {}
+    local downedFollowers = I.BestFriendsForever
+        and I.BestFriendsForever.getDownedFollowers()
+        or {}
 
     local widgetCount = 0
     for _, fState in pairs(sortedFollowers(followers)) do
@@ -499,8 +505,14 @@ followerHUD.new = function(followers)
             local actorId = fState.actor.id
             local fData
             local layout
-            fData, layout =
-                followerUI.create(fState, down, settingsLocalHUD, showTooltip, hideTooltip, consumeDragClick)
+            fData, layout = followerUI.create(
+                fState,
+                down,
+                settingsLocalHUD,
+                showTooltip,
+                hideTooltip,
+                consumeDragClick
+            )
             followerHUD.followerData[actorId] = fData
             followerHUD.followerList[#followerHUD.followerList + 1] = fData
             rootFlex.content:add(layout)
@@ -521,18 +533,19 @@ followerHUD.updateData = function()
         followerUI.update(fData, settingsLocalHUD)
     end
     if activeTooltipData and followerHUD.tooltipElement then
-        tooltipUI.update(followerHUD.tooltipElement, activeTooltipData, settingsLocalHUD.enabledElements)
+        tooltipUI.update(
+            followerHUD.tooltipElement,
+            activeTooltipData,
+            settingsLocalHUD.enabledElements
+        )
     end
     followerHUD.updateRootVisibility(I.UI.getMode())
     followerHUD.root:update()
 end
 
-local wrapperSection = storage.playerSection("SettingsBestFriendsForever_HUDWrapper")
-settingsWrapper = settingsCache.new(wrapperSection, async, settingsUpdated)
-settingsLocalHUD =
-    settingsCache.new(storage.playerSection("SettingsBestFriendsForever_HUDFollower"), async, settingsUpdated)
-settingsBlacklists =
-    settingsCache.new(storage.globalSection("SettingsBestFriendsForever_blacklist"), async, settingsUpdated)
+settingsWrapper = settingsCache.new(storage.playerSection("SettingsBestFriendsForever_HUDWrapper"), async, settingsUpdated)
+settingsLocalHUD = settingsCache.new(storage.playerSection("SettingsBestFriendsForever_HUDFollower"), async, settingsUpdated)
+settingsBlacklists = settingsCache.new(storage.globalSection("SettingsBestFriendsForever_blacklist"), async, settingsUpdated)
 
 wrapperEventCallbacks = {
     mousePress = async:callback(mousePress),

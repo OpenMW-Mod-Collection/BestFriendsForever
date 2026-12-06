@@ -306,14 +306,7 @@ local function buildContent(actor)
         addLabeledRow(identityRows, LABELS.level, tostring(types.Actor.stats.level(actor).current), nil, nil, true)
         local creatureType = commonUI.creatureTypeLabels[record.type]
         addLabeledRow(identityRows, l10n("Creature Type"), creatureType or tostring(record.type or record.name or ""), nil, nil, true)
-        addLabeledRow(
-            identityRows,
-            l10n("Base Creature"),
-            baseRecord and baseRecord.name or record.name or actorRecord.name or "",
-            nil,
-            nil,
-            true
-        )
+        addLabeledRow(identityRows, l10n("Base Creature"), baseRecord and baseRecord.name or record.name or actorRecord.name or "", nil, nil, true)
         leftBoxes[#leftBoxes + 1] = makeBox(identityRows)
 
         for _, attribute in ipairs(core.stats.Attribute.records) do

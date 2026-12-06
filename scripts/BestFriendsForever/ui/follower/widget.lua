@@ -38,7 +38,9 @@ local function getSubheaderText(actor, mode)
     elseif types.Creature.objectIsInstance(actor) then
         local creatureRecord = types.Creature.records[actor.recordId]
         if creatureRecord then
-            role = commonUI.creatureTypeLabels[creatureRecord.type] or creatureRecord.type or creatureRecord.name
+            role = commonUI.creatureTypeLabels[creatureRecord.type]
+                or creatureRecord.type
+                or creatureRecord.name
         end
     end
 

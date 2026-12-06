@@ -2,7 +2,7 @@ followerTooltip_summon: Summon
 followerMenu_summon: Summon
 followerSubheader_level: "Level {level}"
 followerTooltip_diseases: "Diseases: {diseases}"
-followerTooltip_statDamage: "Stat damage: {stats}"
+followerTooltip_statDamage: "Damaged Stats: {stats}"
 Blight: Blight
 Disease: Disease
 followerTooltip_diseased: Diseased
