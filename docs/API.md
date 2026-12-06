@@ -1,71 +1,30 @@
 # Best Friends Forever Public API
 
-The API is used mostly for adding UI elements to existing menus, altering the current UI if your'brave enough and interacting/reacting to downed followers.
+The API is used mostly for adding new elements to the existing UI, altering the current UI if you're brave enough and interacting/reacting to downed followers.
 
 ## Contents
 
-- [BFF defaults and reserved values](#bff-defaults-and-reserved-values)
-  - [Tooltip field defaults](#tooltip-field-defaults)
-  - [Icon defaults](#icon-defaults)
-  - [Menu defaults](#menu-defaults)
-- [Events](#events)
-- [Interfaces](#interfaces)
-  - [Downed followers](#downed-followers)
-  - [Follower icons](#follower-icons)
-  - [Follower icon highlights](#follower-icon-highlights)
-  - [Tooltip fields](#tooltip-fields)
-  - [Raw UI access](#raw-ui-access)
-- [Follower Menu](#follower-menu)
-
-## BFF defaults and reserved values
-
-The built-in extension points use the defaults and reserved names below. They matter when your extensions coexist with BFF's own UI.
-
-### Tooltip field defaults
-
-| Built-in field | Order |
-| -------------- | :---: |
-| `name`         |   1   |
-| `role`         |   2   |
-| `summon`       |   3   |
-| `diseases`     |   4   |
-| `statDamage`   |   5   |
-
-Use fractional order values such as `1.5` to insert a field between built-ins. Field names are unique exact strings, so they can be overriden.
-
-### Icon defaults
-
-Icon packs live in `textures/bff/icons/<preset>/`. Textures use `category_key.png`:
-
-| Category   | Used for                               |
-| ---------- | -------------------------------------- |
-| `class`    | NPC specialization fallback            |
-| `creature` | Creature-type fallback                 |
-| `summon`   | Summoned-creature fallback             |
-| `id`       | Record ID, matched automatically       |
-| `rule`     | Predicate conditions, first match wins |
-
-Built-in keys are `combat`, `mage`, `stealth`, and `civilian` for `class_*`, and `creatures`, `daedra`, `humanoid`, and `undead` for `creature_*` and `summon_*`. An `id_<recordId>` texture applies automatically to that record ID; no API call is needed. Keys may contain underscores, spaces, and apostrophes, such as `id_julan twin.png` or `id_mlss_biz'kuitz.png`. `rule_*` keys come from registered suffixes; BFF registers `animunculi`, `animunculi_summoned`, and `slave`.
-
-`background.png` is a pack-level background override. Missing textures and backgrounds fall back to the `default` pack. Icons are always drawn over the background.
-
-Icons resolve in this order:
-
-- Unique IDs (`id_*`)
-- Conditional icons (`rule_*`)
-- Fallback icons (`creature_*`, `summon_*`, or `class_*`)
-
-### Menu defaults
-
-| Built-in button | Enabled when                             |
-| --------------- | ---------------------------------------- |
-| Companion Share | Not a summon                             |
-| Wait Here       | Not a summon, not under a Command effect |
-| Repair Gear     | Not a summon                             |
-
-Button names are case-insensitively unique, so they can be overriden.
+- [Best Friends Forever Public API](#best-friends-forever-public-api)
+  - [Contents](#contents)
+  - [Events](#events)
+    - [Immortality triggers](#immortality-triggers)
+    - [Opening Follower Interation Menu](#opening-follower-interation-menu)
+  - [Interfaces](#interfaces)
+    - [Downed followers](#downed-followers)
+    - [Follower icons](#follower-icons)
+      - [Adding new Unique icons](#adding-new-unique-icons)
+      - [Adding new Conditional icons](#adding-new-conditional-icons)
+      - [Presets](#presets)
+    - [Follower icon highlights](#follower-icon-highlights)
+    - [Tooltip fields](#tooltip-fields)
+    - [Follower Interaction Menu](#follower-interaction-menu)
+    - [Raw UI access](#raw-ui-access)
+      - [Manually editing the UI](#manually-editing-the-ui)
+      - [Adding UI mutators](#adding-ui-mutators)
 
 ## Events
+
+### Immortality triggers
 
 These events get broadcasted when a follower enters or leaves the Downed state.
 
@@ -81,13 +40,22 @@ BestFriendsForever_followerUp
 
 A downed follower that dies also broadcasts `BestFriendsForever_followerUp` as it leaves the downed state.
 
+### Opening Follower Interation Menu
+
+Player scripts can reopen the menu by sending `BestFriendsForever_openFollowerMenu` to the player with an FDU state payload:
+
+```lua
+-- Scope: Player
+self:sendEvent("BestFriendsForever_openFollowerMenu", followerState)
+```
+
 ## Interfaces
 
 The current interface version is `8`.
 
 ### Downed followers
 
-`getDownedFollowers()` returns BFF's live table of downed followers of the player. BFF owns and updates the table; treat it as read-only.
+`getDownedFollowers()` returns BFF's live table of downed followers of the player. BFF owns and updates the table. Treat it as read-only.
 
 ```lua
 -- Returns: table<string, Actor>
@@ -97,9 +65,31 @@ I.BestFriendsForever.getDownedFollowers()
 
 ### Follower icons
 
-Unique icons need no API call: an `id_<recordId>` texture applies automatically to that record ID. Use `registerFollowerIconSuffix()` only to bind a predicate to a `rule_*` texture. The API never takes a path. Automatic ID matching runs before rules; rules use the selected icon pack, run in registration order, and the first match wins. Registrations can happen at any time from a player script.
+Icon packs live in `textures/bff/icons/<preset>/`. Default icon resolution is 64x64. Textures use `category_key.png`:
 
-Changing the Icon Pack setting reloads the merged pack. Missing textures and backgrounds fall back to `default`. The built-in `animunculi_summoned` rule is registered before `animunculi`, so summoned animunculi can use a separate `rule_animunculi_summoned.png` texture.
+| Category   | Used for                               |
+| ---------- | -------------------------------------- |
+| `class`    | NPC specialization fallback            |
+| `creature` | Creature-type fallback                 |
+| `summon`   | Summoned-creature fallback             |
+| `id`       | Record ID, matched automatically       |
+| `rule`     | Predicate conditions, first match wins |
+
+Icons resolve in this order:
+
+1. Unique IDs (`id_*`)
+2. Conditional icons (`rule_*`)
+3. Fallback icons (`creature_*`, `summon_*`, or `class_*`)
+
+Only unique and conditional icon can be expanded.
+
+#### Adding new Unique icons
+
+Unique icons need no API call: an `id_<recordId>` texture applies automatically to that record ID. Just drop an image file in the 
+
+#### Adding new Conditional icons
+
+Use `registerFollowerIconSuffix()` to bind a predicate to a `rule_<suffix>` texture.
 
 ```lua
 -- Scope: Player
@@ -107,17 +97,24 @@ Changing the Icon Pack setting reloads the merged pack. Missing textures and bac
 I.BestFriendsForever.registerFollowerIconSuffix {
     suffix = "animunculi",
     rule = function(actor)
-        return actor.recordId == "some_creature"
+        local filter = "^dwemer"
+        local record = actor.type.records[actor.recordId]
+        return record.name:lower():find(filter) ~= nil
     end,
 }
 ```
 
+#### Presets
+
+Presets are automatically detected by `textures/bff/icons/<preset>/` folder name. They don't have to be complete - if no icon has been found, it will fallback to Default preset.
+
 ### Follower icon highlights
 
-`registerFollowerIconHighlight()` adds a predicate that can turn a follower icon red for conditions other than BFF's built-in diseases and stat damage. Register a unique `name` and a `predicate(followerState, followerData)`; BFF evaluates predicates during each HUD update and highlights the icon when any predicate returns true. Re-registering the same name replaces the previous predicate. Registrations are not persisted, so register them again in `onInit`, `onLoad`, or `onActive`.
+`registerFollowerIconHighlight()` adds a predicate that can turn a follower icon red for "dangerous" conditions. By default BFF uses it for notifying the player about diseases and stat damage. BFF evaluates predicates during each HUD update and highlights the icon when any predicate returns true. Re-registering the same name replaces the previous predicate.
 
 ```lua
 -- Scope: Player
+-- Payload: { name: string, rule: fun(actor: followerState, followerData): boolean }
 I.BestFriendsForever.registerFollowerIconHighlight {
     name = "MyMod_warning",
     predicate = function(followerState, followerData)
@@ -126,13 +123,17 @@ I.BestFriendsForever.registerFollowerIconHighlight {
 }
 ```
 
+- `followerState` is taken directly from [Follower Detection Util](https://github.com/OpenMW-Mod-Collection/FollowerDetectionUtil). Check its docs for details.
+- `followerData` schema can be found in `scripts/BestFriendsForever/ui/follower/widget.lua` which keeps all relevant to BFF cached data about the follower.
+
 ### Tooltip fields
 
-`registerFollowerTooltipField()` adds information to BFF's follower tooltips without taking ownership of the HUD. Give each field a unique `name`, optionally set a numeric `order` (default `100`; built-ins use `1`-`5`, decimals allowed), and provide either `getText` or `getLayout`. Text fields can also set `header = true` to use the header template. Fields can be registered at any time; BFF rebuilds the tooltip.
+`registerFollowerTooltipField()` adds information to BFF's follower tooltips. Give each field a unique `name`, optionally set a numeric `order` (default `100`, built-ins use `1`-`5`, decimals allowed), and provide either `getText` or `getLayout` (only one of them is required, never both). Fields can be registered at any time.
 
 `getText(followerState, followerData)` receives the FDU state and BFF's read-only follower data, and returns text or nil; nil hides the field.
 
 ```lua
+-- TODO: add a payload schema
 -- Scope: Player
 I.BestFriendsForever.registerFollowerTooltipField {
     name = "MyMod_status",
@@ -143,12 +144,13 @@ I.BestFriendsForever.registerFollowerTooltipField {
 }
 ```
 
-Use `getLayout` when the field needs its own UI instead of text. It receives the same two arguments and returns an `openmw.ui.Layout` table or nil. Provide either `getText` or `getLayout`, never both.
+Use `getLayout` when the field needs its own UI instead of text. It receives the same two arguments and returns an `openmw.ui.Layout` table or nil.
 
 ```lua
 local ui = require("openmw.ui")
 
 -- Scope: Player
+-- TODO: add a payload schema
 I.BestFriendsForever.registerFollowerTooltipField {
     name = "MyMod_custom",
     order = 5,
@@ -168,13 +170,31 @@ I.BestFriendsForever.registerFollowerTooltipField {
 }
 ```
 
+### Follower Interaction Menu
+
+The follower menu lets player scripts add new follower-specific actions in one central place without adding 100 new keybinds. Buttons run a function with the current follower state, can be registered at any time, and rebuild an open menu when added.
+
+```lua
+-- TODO: add a payload schema
+-- Scope: Player
+I.BestFriendsForever.registerFollowerMenuButton {
+    name = "My Action",
+    action = function(followerState)
+        ui.showMessage("You did an action on " .. followerState.actor.recordId)
+    end,
+    enabledWhen = function(followerState)
+        return not followerState.isSummon
+    end,
+}
+```
+
+Button names are case-insensitively unique, so they can be overriden.
+
 ### Raw UI access
 
-`I.BestFriendsForever` also exposes BFF's live UI objects to other player scripts on the player. Interfaces do not cross contexts and UI Elements cannot be serialized through events or saved. This surface is intentionally unsafe: BFF still owns the objects, and normal updates and rebuilds can overwrite visibility, positions, text, bar contents, icon contents, and menu structure.
+#### Manually editing the UI
 
-`getRawUI()` returns fresh top-level tables each call. Their values are live BFF-owned objects. Element handles become invalid when BFF destroys and rebuilds the corresponding surface; a destroyed Element has `layout == nil`.
-
-`menu.buttons` is keyed by layout name and includes navigation buttons. `menu.actions` is keyed by registered button name and includes only action buttons on the current page. `hud.tooltipFields` is the live tooltip Content keyed by field layout name.
+`getRawUI()` returns fresh top-level tables each call. Their values are live BFF-owned objects. Element handles become invalid when BFF destroys and rebuilds the corresponding surface, a destroyed Element has `layout == nil`.
 
 ```lua
 -- Scope: Player
@@ -183,7 +203,12 @@ I.BestFriendsForever.registerFollowerTooltipField {
 --     root = Element|nil,
 --     tooltip = Element|nil,
 --     followers = {
---       [actorId] = { actor = Actor, state = FDUState, data = FollowerData, layout = Layout },
+--       [actorId] = {
+--         actor = GObject,
+--         state = FDUState,
+--         data = FollowerData,
+--         layout = Layout
+--       },
 --     },
 --     tooltipFields = Content,
 --   },
@@ -198,7 +223,11 @@ I.BestFriendsForever.registerFollowerTooltipField {
 I.BestFriendsForever.getRawUI()
 ```
 
-`getFollowerWidget(actorOrId)` accepts an FDU Actor object or actor id string. It returns the same entry as `getRawUI().hud.followers[id]`, or nil when the follower has no current HUD widget.
+- `hud.tooltipFields` is the live tooltip Content keyed by field layout name.
+- `menu.buttons` is keyed by layout name and includes navigation buttons.
+- `menu.actions` is keyed by registered button name and includes only action buttons on the current page.
+
+`getFollowerWidget(actorOrId)` returns the same entry as `getRawUI().hud.followers[id]`, or nil when the follower has no current HUD widget.
 
 ```lua
 -- Scope: Player
@@ -207,7 +236,7 @@ I.BestFriendsForever.getRawUI()
 I.BestFriendsForever.getFollowerWidget(actorOrId)
 ```
 
-`refreshRawUI()` calls `Element:update()` on the current HUD, tooltip, menu root, and menu buttons. It refreshes existing layout only; it does not create child Elements.
+`refreshRawUI()` calls `Element:update()` on the current HUD, tooltip, menu root, and menu buttons. It refreshes existing layout only, so it does not create child Elements.
 
 `rebuildRawUI()` recreates the HUD and tooltip when the HUD is enabled, and rebuilds the open follower menu. It reruns registered mutators.
 
@@ -219,9 +248,11 @@ I.BestFriendsForever.refreshRawUI()
 I.BestFriendsForever.rebuildRawUI()
 ```
 
-`registerRawUIMutator()` reapplies raw changes after BFF rebuilds a surface. Pass a unique `name` and any of `afterHudBuild(hud)`, `afterTooltipBuild(hud)`, and `afterMenuBuild(menu)`. Each callback receives the matching section of `getRawUI()`. Registering the same name again replaces the previous mutator. Mutators are not persisted, so re-register them in `onInit`, `onLoad`, or `onActive`. Registration affects future rebuilds only; call `rebuildRawUI()` afterward to restyle UI that already exists.
+#### Adding UI mutators
 
-Mutators have no error isolation: callback errors propagate into BFF's build path. Keep them fast and do not call `rebuildRawUI()` from inside a build callback.
+`registerRawUIMutator()` reapplies raw changes after BFF rebuilds a surface. Each callback receives the matching section of `getRawUI()`. Registering the same name again replaces the previous mutator. Registration affects future rebuilds only, so call `rebuildRawUI()` afterward to restyle UI that already exists.
+
+Keep them fast and do not call `rebuildRawUI()` from inside a build callback. Please.
 
 ```lua
 -- Scope: Player
@@ -272,48 +303,4 @@ if ui.menu.root then
         button:update()
     end
 end
-```
-
-## Follower Menu
-
-The follower menu lets player scripts add follower-specific actions without drawing their own UI. Buttons run a function with the current follower state, can be registered at any time, and rebuild an open menu when added. Buttons are sorted alphabetically; the number shown per page is configurable (10 by default).
-
-The built-in Wait action dismisses an eligible follower; interact with them to follow again. It is unavailable for summons and actors under a Command effect.
-
-To run a function with the current FDU state:
-
-```lua
--- Scope: Player
-I.BestFriendsForever.registerFollowerMenuButton {
-    name = "My Action",
-    action = function(followerState)
-        I.UI.setMode("Companion", { target = followerState.actor })
-    end,
-    enabledWhen = function(followerState)
-        return not followerState.isSummon
-    end,
-}
-```
-
-`visibleWhen` and `enabledWhen` are optional and receive the follower state. `visibleWhen` controls whether the button appears and counts toward pagination; a false or nil result hides it. `enabledWhen` controls disabled styling and activation; a false or nil result disables it and prevents activation. Both default to true. Companion Share uses `enabledWhen`, so summons see it disabled. `condition`, `event`, and `target` are removed and raise registration errors; send events from `action`.
-
-To send an event from a button, do it inside `action`:
-
-```lua
--- Scope: Player
-I.BestFriendsForever.registerFollowerMenuButton {
-    name = "My Event",
-    action = function(followerState)
-        followerState.actor:sendEvent("MyMod_followerAction", followerState)
-    end,
-}
-```
-
-Buttons may set `closeAfterActivation = true` to close the menu without leaving the current UI mode. Companion Share uses this when opening Companion mode.
-
-Player scripts can reopen the menu by sending `BestFriendsForever_openFollowerMenu` to the player with an FDU state payload:
-
-```lua
--- Scope: Player
-self:sendEvent("BestFriendsForever_openFollowerMenu", followerState)
 ```

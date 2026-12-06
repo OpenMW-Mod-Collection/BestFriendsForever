@@ -16,7 +16,7 @@ In short, BFFs features can be split into 3 groups:
 1. Utility Scripts
     - **Teleportation** - your followers will teleport to you anywhere and everywhere
     - **Catch Up** - your followers will always keep up with you
-    - **Immortality** - instead of dying, your followers will fall on the ground until the end of combat. Install BFFInjuries for temporary injuries and a chance of death
+    - **Immortality** - instead of dying, your followers will fall on the ground until the end of combat
     - **Call keybind** - will teleport all your followers to you. Usually, out of your way
     - **Ward** - automatic disease curing and stat restoration (cheat zone, disabled by default)
 2. Follower HUD
@@ -32,19 +32,13 @@ In short, BFFs features can be split into 3 groups:
 
 Each feature, as always, as configurable as reasonably possible.
 
-## Details
-
-### Injuries
-
-Injuries live in the separate **BFFInjuries** addon. BFF only knocks followers down and revives them; BFFInjuries decides whether a downed follower gets a minor injury, a major injury, or dies.
-
 ## Compatibility
 
 Safe to install or update mid-playthrough. When removing the mod, make sure no follower is currently downed and they don't have a speed boost.
 
 Should be compatible with anything. Though Immortality and Teleport modules might break certain scripted events. If you encounter this, use script blacklist and let me know about the issue so I could add a rule to the default config.
 
-It is technically compatible with [Attend Me](https://www.nexusmods.com/morrowind/mods/51232), but they should not be used together.
+Technically compatible with [Attend Me](https://www.nexusmods.com/morrowind/mods/51232), but they should not be used together.
 
 ### Builtin Support
 
@@ -54,6 +48,7 @@ Script blacklist:
 - [Water Life](https://www.nexusmods.com/morrowind/mods/42417) by abot
 - [Inquisitive Guards](https://www.nexusmods.com/morrowind/mods/46538) by RubberMan
 - [Morrowind Comes Alive](https://www.nexusmods.com/morrowind/mods/6006) by Neoptolemus and Morrowind community
+- [Death and Taxes](https://www.nexusmods.com/morrowind/mods/58469) by Mollware
 
 Unique icons:
 
@@ -68,7 +63,6 @@ Load Best Friends Forever as high as possible in the load order - before any mod
 
 - OpenMW 0.52 or newer
 - [Follower Detection Util](https://www.nexusmods.com/morrowind/mods/58053) version 3.1 - Load before BFF
-- **BFFInjuries** (optional) - injuries, major injuries, and the death outcome for downed followers
 
 ## Recommended Mods
 
@@ -82,7 +76,7 @@ For an ultimate follower experience ;)
 
 ## API
 
-Best Friends Forever is built to be extended. Other mods can react when followers fall or recover, add custom icons and tooltip fields, register follower-specific actions, and even reach into BFF's live UI elements to reshape the HUD, tooltips, and follower menu.
+The API is used mostly for adding new elements to the existing UI, altering the current UI if you're brave enough and interacting/reacting to downed followers.
 
 See [docs/API.md](docs/API.md) for details.
 
