@@ -29,7 +29,7 @@ local leader
 local reviveTimerStarted = false
 local revivalTimeRemaining
 local waitingForCombatEnd = false
-local combatActive = false
+local combatActive -- nil = not reported since load; true/false = reported
 
 ----------------------------------------------------------------------
 -- Main
@@ -93,6 +93,10 @@ local function setCombatStatus(status)
     -- don't loop please
     local target = I.AI.getActiveTarget("Combat")
     if target and target.id == leader.id then
+        -- resolve "unknown" so we don't hang
+        if combatActive == nil then
+            combatActive = false
+        end
         return
     end
 
@@ -137,7 +141,7 @@ local function onUpdate(dt)
         reviveTimerStarted = true
     end
 
-    if waitingForCombatEnd and (not settings.waitUntilCombatEnds or not combatActive) then
+    if waitingForCombatEnd and (not settings.waitUntilCombatEnds or combatActive == false) then
         finishCombatWait()
     end
 

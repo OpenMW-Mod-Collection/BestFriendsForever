@@ -39,16 +39,21 @@ local function onCombatLeave()
     end
 end
 
+local function setDownedCombatStatus(inCombat)
+    for _, follower in pairs(downedFollowers.get()) do
+        if follower:isValid() then
+            follower:sendEvent("BestFriendsForever_setCombatStatus", inCombat)
+        end
+    end
+end
+
 local function onCombatEnter()
     if not isPlayerGroupInCombat() then
         return
     end
 
-    for _, follower in pairs(downedFollowers.get()) do
-        if follower:isValid() then
-            follower:sendEvent("BestFriendsForever_setCombatStatus", true)
-        end
-    end
+    print("Combat started with downed followers")
+    setDownedCombatStatus(true)
 end
 
 local function notifyCombatants(data, eventName)
@@ -94,7 +99,10 @@ local function onLoad(data)
     for _, downedFollower in pairs(downedFollowers.get()) do
         followerDown({ follower = downedFollower }, false)
     end
-    onCombatEnter()
+
+    -- The combat tracker is empty until the first OMWMusicCombatTargetsChanged
+    -- arrives after load, so push the state saved at save time instead.
+    setDownedCombatStatus(data.wasInCombat == true)
 end
 
 combatTracker = CombatTracker.new {
@@ -113,8 +121,10 @@ return {
         combatTracker.onUpdate(dt)
     end,
     onSave = function()
+        combatTracker.prune()
         return {
             downedFollowers = downedFollowers.get(),
+            wasInCombat = isPlayerGroupInCombat(),
         }
     end,
     onLoad = onLoad,

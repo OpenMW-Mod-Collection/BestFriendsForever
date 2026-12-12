@@ -10,7 +10,9 @@
     It is fed by OpenMW's built-in 'OMWMusicCombatTargetsChanged' event, which
     the stock AI script sends to player scripts whenever an actor's list of
     combat targets changes:  { actor = <GameObject>, targets = { <GameObject>... } }
-    An empty / nil `targets` means the actor is no longer fighting.
+    An empty / nil `targets` means the actor is no longer fighting. Targets
+    that are dead or deleted are ignored, and an actor whose tracked targets
+    are all gone counts as having left combat.
 
     Must be used from a PLAYER script.
 
@@ -47,8 +49,9 @@
         }
 
     Why onUpdate? An actor that dies, is deleted, or gets unloaded may never
-    report an empty target list. onUpdate runs a cheap, throttled prune() that
-    drops such actors and fires onLeave for them.
+    report an empty target list, and an actor's target may die or be deleted
+    without triggering a new event. onUpdate runs a cheap, throttled prune()
+    that drops such actors and fires onLeave for them.
     -----------------------------------------------------------------------
 
     Query API (all on the tracker instance):
@@ -74,19 +77,33 @@ local types = require("openmw.types")
 local M = {}
 
 -- True if the object can no longer be in combat (deleted or dead).
-local function isGone(actor)
-    return not actor:isValid() or types.Actor.isDead(actor)
+local function isGone(object)
+    if not object:isValid() then
+        return true
+    end
+    -- The Actor API throws on non-actors, and event data is arbitrary.
+    return types.Actor.objectIsInstance(object) and types.Actor.isDead(object)
 end
 
--- Copy only valid game objects from a (possibly nil) targets list.
+-- Copy only live game objects from a (possibly nil) targets list.
 local function sanitizeTargets(targets)
     local result = {}
-    for _, target in ipairs(targets) do
-        if target:isValid() then
+    for _, target in ipairs(targets or {}) do
+        if not isGone(target) then
             result[#result + 1] = target
         end
     end
     return result
+end
+
+-- True if the entry still has at least one target that could fight back.
+local function hasLiveTarget(entry)
+    for _, target in ipairs(entry.targets) do
+        if not isGone(target) then
+            return true
+        end
+    end
+    return false
 end
 
 function M.new(options)
@@ -152,12 +169,13 @@ function M.new(options)
     end
 
     ---------------------------------------------------------------------
-    -- Cleanup of actors that vanished without reporting
+    -- Cleanup of actors that vanished, or whose targets all vanished,
+    -- without reporting
     ---------------------------------------------------------------------
     function self.prune()
         local stale = {}
         for id, entry in pairs(tracked) do
-            if isGone(entry.actor) then
+            if isGone(entry.actor) or not hasLiveTarget(entry) then
                 stale[#stale + 1] = id
             end
         end

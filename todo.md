@@ -4,5 +4,5 @@
 - [ ] Bug: Follower refuses to come through a door. When leaving cell, they no longer treated as follower https://www.nexusmods.com/morrowind/mods/59384?tab=posts&comment_id=180735519
 - [ ] Error when repairing follower's gear (check thread)
 - [x] Add a setting to select where to show tooltips (top-bottom, left-right)
-- [ ] fix Immortality not exiting the downed state
+- [x] fix Immortality not exiting the downed state
 - [x] change slave check from equipment to the class
