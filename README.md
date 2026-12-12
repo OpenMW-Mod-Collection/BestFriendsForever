@@ -56,6 +56,7 @@ Unique icons:
 - Julan, Ashlander Companion by Kateri
 - [Tetra the Pack Guar](https://www.nexusmods.com/morrowind/mods/47928) by Tizzo
 - Winnie the Guar from [Tamriel Rebuilt](https://www.nexusmods.com/morrowind/mods/42145)
+- [Tamriel Rebuilt Introduction Quest - Help a Khajiit reach the City of Good People](https://www.nexusmods.com/morrowind/mods/50445) by Denis418
 
 ## Requirements
 
@@ -76,7 +77,7 @@ For an ultimate follower experience ;)
 
 ## API
 
-The API is used mostly for adding new elements to the existing UI, altering the current UI if you're brave enough and interacting/reacting to downed followers.
+The API is used mostly for adding new elements to the existing UI, altering the current UI if you're brave enough, and interacting with or reacting to downed followers.
 
 See [docs/API.md](docs/API.md) for details.
 
@@ -84,6 +85,7 @@ See [docs/API.md](docs/API.md) for details.
 
 - **Sosnoviy Bor** - Author
 - **butts** - Follower icons and the initial idea for them
+- **MrArrean** - Follower icon for Dra'Vashai
 - **JaceyS** - Reference for the follower icons ([Big Icons](https://www.nexusmods.com/morrowind/mods/49662), [Jacey's Vector Icons](https://www.nexusmods.com/morrowind/mods/49914))
 - **urm** - Main inspiration and many UI elements ([Attend Me](https://www.nexusmods.com/morrowind/mods/51232))
 - **ownlyme** - Custom settings renderers and ideas
@@ -91,4 +93,11 @@ See [docs/API.md](docs/API.md) for details.
 - **atka** - Inspiration for the Call feature
 - **Pirate443** - Inspiration for the UI design ([HUD Companion Health Bar](https://www.nexusmods.com/morrowind/mods/60242))
 
-Powered by [Super Settings Renderers](https://www.nexusmods.com/morrowind/mods/59673) and [Drop-in Utils](https://www.nexusmods.com/morrowind/mods/60374)
+
+
+<div align="center">
+
+
+*Powered by [Super Settings Renderers](https://www.nexusmods.com/morrowind/mods/59673) and [Drop-in Utils](https://www.nexusmods.com/morrowind/mods/60374)*
+
+</div>
