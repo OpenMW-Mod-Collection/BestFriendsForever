@@ -299,10 +299,6 @@ function followerMenu.registerButton(button)
     end
 
     local key = button.name:lower()
-    if buttonsByName[key] then
-        error("A follower menu button named '" .. button.name .. "' is already registered")
-    end
-
     buttonsByName[key] = {
         name = button.name,
         sortName = key,

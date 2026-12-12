@@ -189,7 +189,10 @@ I.BestFriendsForever.registerFollowerTooltipField {
             type = ui.TYPE.Flex,
             props = { horizontal = true, gap = 4 },
             content = ui.content {
-                { template = I.MWUI.templates.textNormal, props = { text = "Custom" } },
+                {
+                    template = I.MWUI.templates.textNormal,
+                    props = { text = "Custom" }
+                },
                 {
                     template = I.MWUI.templates.textNormal,
                     props = { text = followerState.isSummon and "Summon" or "Follower" },
@@ -202,7 +205,7 @@ I.BestFriendsForever.registerFollowerTooltipField {
 
 ### Follower interaction menu
 
-The follower menu lets player scripts add new follower-specific actions in one central place without adding 100 new keybinds. Buttons run a function with the current follower state, can be registered at any time, and rebuild an open menu when added. Buttons are sorted alphabetically, and the number shown per page is the `Buttons per Page` setting (10 by default).
+The follower menu lets player scripts add new follower-specific actions in one central place without adding 100 new keybinds. Buttons run a function with the current follower state, can be registered at any time, and rebuild an open menu when added.
 
 ```lua
 local ui = require("openmw.ui")
@@ -226,9 +229,7 @@ I.BestFriendsForever.registerFollowerMenuButton {
 }
 ```
 
-`visibleWhen` controls whether the button appears and counts toward pagination; a false or nil result hides it. `enabledWhen` controls disabled styling and activation; a false or nil result disables it and prevents activation. Both default to true. `closeAfterActivation = true` closes the menu without leaving the current UI mode. `condition`, `event`, and `target` have been removed and raise registration errors; send events from `action` instead.
-
-Button names are case-insensitively unique. Registering an existing name raises an error, so use a mod-specific prefix for your buttons.
+`visibleWhen` controls whether the button appears, `enabledWhen` controls wether the button is clickable. Both default to true. `closeAfterActivation = true` closes the menu without leaving the current UI mode. Button names are case-insensitively unique.
 
 Built-in buttons:
 
@@ -239,11 +240,9 @@ Built-in buttons:
 | Repair Gear     | Not a summon                             |
 | Wait Here       | Not a summon, not under a Command effect |
 
-`Wait Here` and `My Stats` labels are localized; the other built-in names are fixed English strings. The built-in Wait Here action dismisses an eligible follower; interact with them again to make them follow.
-
 ### Raw UI access
 
-`getRawUI()` returns fresh top-level tables each call. Their values are live BFF-owned objects. Element handles become invalid when BFF destroys and rebuilds the corresponding surface; a destroyed Element has `layout == nil`. This surface is player-context only, and Elements cannot be sent through events or saved.
+`getRawUI()` returns fresh top-level tables each call. Their values are live BFF-owned objects. Element handles become invalid when BFF destroys and rebuilds the corresponding surface (a destroyed Element has `layout == nil`).
 
 #### Manually editing the UI
 
@@ -289,7 +288,7 @@ I.BestFriendsForever.getFollowerWidget(actorOrId)
 
 `refreshRawUI()` calls `Element:update()` on the current HUD, tooltip, menu root, and menu buttons. It refreshes existing layout only, so it does not create child Elements.
 
-`rebuildRawUI()` recreates the HUD and tooltip when the HUD is enabled, and rebuilds the open follower menu. It reruns registered mutators.
+`rebuildRawUI()` recreates the HUD and tooltip, and rebuilds the open follower menu. It reruns registered mutators.
 
 `setPosSettings(x, y)` moves the HUD to the given screen coordinates and saves the position.
 
@@ -329,11 +328,13 @@ I.BestFriendsForever.registerRawUIMutator {
 
 BFF currently uses these layout names in its HUD and menu surfaces:
 
-- HUD root: `root`, `rootOuterPadding`, `rootFlexPadding`, `rootFlex`
-- Follower widget: `followerFlex_<actor.id>`, `followerFlex_V1`, `followex_V1_H1`, `followerFlex_Bars`, `followerName`, `followerSubheader`
-- Follower icons: `followerIcon`, `followerIcon2`, `combatIcon`, `combatIcon2`, `followerIconSpacer`
-- Tooltip root and fields: `followerTooltip`, `followerTooltipOuterPadding`, `followerTooltipHorizontalPadding`, `followerTooltipFields`, `followerTooltip_<fieldName>`
-- Menu root: `BestFriendsForever_FollowerMenu`, `followerMenuHeader`, `followerMenuSummon`, `followerMenuAction_<index>`, `followerMenuPrevious`, `followerMenuExit`, `followerMenuNext`
+| Surface                 | Layout names                                                                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HUD root                | `root`, `rootOuterPadding`, `rootFlexPadding`, `rootFlex`                                                                                                                   |
+| Follower widget         | `followerFlex_<actor.id>`, `followerFlex_V1`, `followex_V1_H1`, `followerFlex_Bars`, `followerName`, `followerSubheader`                                                    |
+| Follower icons          | `followerIcon`, `followerIcon2`, `combatIcon`, `combatIcon2`, `followerIconSpacer`                                                                                          |
+| Tooltip root and fields | `followerTooltip`, `followerTooltipOuterPadding`, `followerTooltipHorizontalPadding`, `followerTooltipFields`, `followerTooltip_<fieldName>`                                |
+| Menu root               | `BestFriendsForever_FollowerMenu`, `followerMenuHeader`, `followerMenuSummon`, `followerMenuAction_<index>`, `followerMenuPrevious`, `followerMenuExit`, `followerMenuNext` |
 
 The following mutator tints follower names after each HUD rebuild:
 
