@@ -72,7 +72,7 @@ local function setPosSettings(x, y)
 end
 
 local api = {
-    version = 8,
+    version = 9,
     getDownedFollowers = downedFollowers.get,
     setPosSettings = setPosSettings,
     registerFollowerIconSuffix = registerFollowerIconSuffix,

@@ -33,10 +33,9 @@ end
 ---@class TooltipFieldDef
 ---@field name string Unique field name.
 ---@field order number? sort weight, defaults to 100.
----@field enabledSetting string? HUD element setting that can hide the field.
+---@field visibleWhen? fun(followerState: table, followerData: FollowerData): boolean|nil
 ---@field toggleKey string? Tooltip field setting that can hide the field.
 ---@field textColor? openmw.util.Color Text color override for text fields.
----@field header? boolean Use the header text template for text fields.
 ---@field getText? fun(followerState: table, followerData: FollowerData): string|nil
 ---@field getLayout? fun(followerState: table, followerData: FollowerData): openmw.ui.Layout|nil
 
@@ -58,6 +57,10 @@ function tooltipUI.registerField(definition)
         error("registerFollowerTooltipField: provide exactly one of getText or getLayout", 2)
     end
 
+    if definition.visibleWhen ~= nil and type(definition.visibleWhen) ~= "function" then
+        error("registerFollowerTooltipField: visibleWhen must be a function", 2)
+    end
+
     local order = tonumber(definition.order) or 100
     if order ~= order or order == math.huge or order == -math.huge then
         error("registerFollowerTooltipField: order must be a finite number", 2)
@@ -67,10 +70,9 @@ function tooltipUI.registerField(definition)
         name = definition.name,
         layoutName = "followerTooltip_" .. definition.name,
         order = order,
-        enabledSetting = definition.enabledSetting,
+        visibleWhen = definition.visibleWhen,
         toggleKey = definition.toggleKey,
         textColor = definition.textColor,
-        header = definition.header,
         getText = definition.getText,
         getLayout = definition.getLayout,
     }
@@ -121,7 +123,7 @@ local function newFieldLayout(definition)
     end
     return {
         name = name,
-        template = definition.header and I.MWUI.templates.textHeader or I.MWUI.templates.textNormal,
+        template = I.MWUI.templates.textNormal,
         props = props,
     }
 end
@@ -198,36 +200,48 @@ function tooltipUI.getFields(tooltipElement)
     return fields and fields.content or {}
 end
 
-function tooltipUI.update(tooltipElement, fData, enabledElements)
+local function isAllowed(definition, enabledFields, followerState, followerData)
+    if definition.visibleWhen
+        and not definition.visibleWhen(followerState, followerData) then
+        return false
+    end
+    if definition.toggleKey and enabledFields and enabledFields[definition.toggleKey] == false then
+        return false
+    end
+    return true
+end
+
+function tooltipUI.update(tooltipElement, fData)
     local fields = getFieldsLayout(tooltipElement)
     if not fields then
         return
     end
     local layouts = fields.content
     local toggles = settings.enabledFields
+    local followerState = fData.followerState
     for _, definition in ipairs(allFields()) do
         local field = layouts[definition.layoutName]
         if field then
-            local followerState = fData.followerState
-            local visible
-            if definition.getLayout then
-                local layout = definition.getLayout(followerState, fData)
-                if definition.lastLayout ~= layout then
-                    field.content = layout and ui.content { layout } or ui.content {}
-                    definition.lastLayout = layout
+            local isVisible = false
+            if isAllowed(definition, toggles, followerState, fData) then
+                local visible
+                if definition.getLayout then
+                    local layout = definition.getLayout(followerState, fData)
+                    if definition.lastLayout ~= layout then
+                        field.content = ui.content { layout }
+                        definition.lastLayout = layout
+                    end
+                    visible = layout ~= nil
+                else
+                    local text = definition.getText(followerState, fData)
+                    if definition.lastText ~= text then
+                        field.props.text = text
+                        definition.lastText = text
+                    end
+                    visible = text ~= nil
                 end
-                visible = layout ~= nil
-            else
-                local text = definition.getText(followerState, fData)
-                if definition.lastText ~= text then
-                    field.props.text = text
-                    definition.lastText = text
-                end
-                visible = text ~= nil
+                isVisible = visible
             end
-            local isVisible = visible
-                and (not definition.enabledSetting or enabledElements[definition.enabledSetting] ~= false)
-                and (not definition.toggleKey or not toggles or toggles[definition.toggleKey] ~= false)
             if definition.lastVisible ~= isVisible then
                 field.props.visible = isVisible
                 field.props.autoSize = isVisible

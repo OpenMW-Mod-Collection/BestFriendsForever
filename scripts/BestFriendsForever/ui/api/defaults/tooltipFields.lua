@@ -131,7 +131,7 @@ return {
     {
         name = "name",
         order = 1,
-        header = true,
+        textColor = commonUI.Colors.DEFAULT_LIGHT,
         getText = getActorName,
     },
     {

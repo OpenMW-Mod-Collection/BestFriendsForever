@@ -49,7 +49,7 @@ self:sendEvent("BestFriendsForever_openFollowerMenu", followerState)
 
 ## Interfaces
 
-The current interface version is `8`.
+The current interface version is `9`.
 
 Important:
 
@@ -133,14 +133,6 @@ I.BestFriendsForever.registerFollowerIconHighlight {
 
 `registerFollowerTooltipField()` adds information to BFF's follower tooltips. Give each field a unique `name` (duplicate names raise an error), optionally set a numeric `order` (default `100`; built-ins use `1`-`5`, decimals allowed), and provide exactly one of `getText` or `getLayout`. The tooltip is rebuilt when a field is added.
 
-`getText(followerState, followerData)` receives the FDU state and BFF's follower data, and returns text or nil. nil hides the field.
-
-Text fields also accept these optional properties:
-
-- `header = true` uses the header text template.
-- `textColor` overrides the text color.
-- `toggleKey` and `enabledSetting` bind visibility to the matching tooltip or HUD setting.
-
 Built-in fields:
 
 | Field        | Order |
@@ -151,17 +143,14 @@ Built-in fields:
 | `diseases`   |   4   |
 | `statDamage` |   5   |
 
-Use fractional order values such as `1.5` to insert a field between built-ins.
-
 ```lua
 -- Scope: Player
 -- Payload: {
 --   name: string,
 --   order: number?,
---   header: boolean?,
 --   textColor: openmw.util.Color?,
---   toggleKey: string?,
---   enabledSetting: string?,
+--   visibleWhen: fun(followerState: FDUState, followerData: FollowerData): boolean|nil,
+--   toggleKey: string?,    -- internal shortcut, ignore it
 --   getText: fun(followerState: FDUState, followerData: FollowerData): string|nil?,
 --   getLayout: fun(followerState: FDUState, followerData: FollowerData): openmw.ui.Layout|nil?,
 -- }
@@ -185,10 +174,9 @@ local I = require("openmw.interfaces")
 -- Payload: {
 --   name: string,
 --   order: number?,
---   header: boolean?,
 --   textColor: openmw.util.Color?,
+--   visibleWhen: fun(followerState: FDUState, followerData: FollowerData): boolean|nil,
 --   toggleKey: string?,
---   enabledSetting: string?,
 --   getText: fun(followerState: FDUState, followerData: FollowerData): string|nil?,
 --   getLayout: fun(followerState: FDUState, followerData: FollowerData): openmw.ui.Layout|nil?,
 -- }

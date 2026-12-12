@@ -386,7 +386,7 @@ local function showTooltip(fData, mousePosition)
     tooltipElement.layout.props.position = mousePosition + tooltipCursorOffset
     tooltipElement.layout.props.visible = true
     if isNewFollower then
-        tooltipUI.update(tooltipElement, fData, settingsLocalHUD.enabledElements)
+        tooltipUI.update(tooltipElement, fData)
     else
         tooltipElement:update()
     end
@@ -535,8 +535,7 @@ followerHUD.updateData = function()
     if activeTooltipData and followerHUD.tooltipElement then
         tooltipUI.update(
             followerHUD.tooltipElement,
-            activeTooltipData,
-            settingsLocalHUD.enabledElements
+            activeTooltipData
         )
     end
     followerHUD.updateRootVisibility(I.UI.getMode())
