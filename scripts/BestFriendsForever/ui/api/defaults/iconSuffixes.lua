@@ -31,11 +31,8 @@ return {
             if not types.NPC.objectIsInstance(actor) then
                 return false
             end
-            local eq = types.NPC.getEquipment(actor)
-            local leftGauntlet = eq[types.NPC.EQUIPMENT_SLOT.LeftGauntlet]
-            local rightGauntlet = eq[types.NPC.EQUIPMENT_SLOT.RightGauntlet]
-            return leftGauntlet == "slave_bracer_left"
-                or rightGauntlet == "slave_bracer_right"
+            local record = types.NPC.records[actor.recordId]
+            return record.class == "slave"
         end,
     },
 }

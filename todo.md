@@ -5,4 +5,4 @@
 - [ ] Error when repairing follower's gear (check thread)
 - [x] Add a setting to select where to show tooltips (top-bottom, left-right)
 - [ ] fix Immortality not exiting the downed state
-- [ ] change slave check from equipment to the class
+- [x] change slave check from equipment to the class
