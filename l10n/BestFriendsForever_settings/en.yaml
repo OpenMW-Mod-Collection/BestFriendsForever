@@ -188,6 +188,12 @@ iconBackgroundColor_desc: |
   Gets overriden by damaged stat color when the follower has damaged stats or a disease.
 tooltip_groupName: Tooltip
 tooltip_groupDesc: Hovering over follower widget will make a tooltip appear.
+tooltipPosition_name: Tooltip Placement
+tooltipPosition_desc: Relative to the cursor.
+"Top Left": Top Left
+"Top Right": Top Right
+"Bottom Left": Bottom Left
+"Bottom Right": Bottom Right
 enabledFields_name: Visible Fields
 class: NPC Class / Creature Type
 summon: Summon

@@ -31,7 +31,6 @@ local sideToAlignment = {
 }
 local interval = { template = I.MWUI.templates.interval }
 local delimiterPadding = { props = { size = v2(delimiterW, delimiterH) } }
-local tooltipCursorOffset = v2(16, 16)
 local tooltipLayer = "Notification"
 
 local function newDelimiter(template)
@@ -383,7 +382,7 @@ local function showTooltip(fData, mousePosition)
     local isNewFollower = activeTooltipData ~= fData
     activeTooltipData = fData
 
-    tooltipElement.layout.props.position = mousePosition + tooltipCursorOffset
+    tooltipUI.placeAtCursor(tooltipElement, mousePosition)
     tooltipElement.layout.props.visible = true
     if isNewFollower then
         tooltipUI.update(tooltipElement, fData)

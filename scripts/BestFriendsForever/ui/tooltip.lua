@@ -14,6 +14,14 @@ local OUTER_PADDING = commonUI.Sizes.BOX_OUTER_PADDING
 local FIELD_GAP = 2
 local spacerVisibleSize = v2(0, FIELD_GAP)
 local spacerHiddenSize = v2(0, 0)
+local CURSOR_GAP = 2
+local cursorPlacements = {
+    ["Top Left"] = { anchor = v2(1, 1), offset = v2(-CURSOR_GAP, -CURSOR_GAP) },
+    ["Top Right"] = { anchor = v2(0, 1), offset = v2(CURSOR_GAP, -CURSOR_GAP) },
+    ["Bottom Left"] = { anchor = v2(1, 0), offset = v2(-CURSOR_GAP, CURSOR_GAP) },
+    ["Bottom Right"] = { anchor = v2(0, 0), offset = v2(16, 16) },
+}
+local defaultCursorPlacement = cursorPlacements["Bottom Right"]
 
 local tooltipUI = {}
 local registeredFields = {}
@@ -209,6 +217,12 @@ local function isAllowed(definition, enabledFields, followerState, followerData)
         return false
     end
     return true
+end
+
+function tooltipUI.placeAtCursor(tooltipElement, mousePosition)
+    local placement = cursorPlacements[settings.tooltipPosition] or defaultCursorPlacement
+    tooltipElement.layout.props.anchor = placement.anchor
+    tooltipElement.layout.props.position = mousePosition + placement.offset
 end
 
 function tooltipUI.update(tooltipElement, fData)

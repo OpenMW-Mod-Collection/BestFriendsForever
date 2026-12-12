@@ -11,6 +11,22 @@ I.Settings.registerGroup {
     order = 23,
     settings = {
         {
+            key = "tooltipPosition",
+            name = "tooltipPosition_name",
+            description = "tooltipPosition_desc",
+            renderer = "SuperSelect3",
+            default = "Bottom Right",
+            argument = {
+                l10n = "BestFriendsForever_settings",
+                items = {
+                    "Top Left",
+                    "Top Right",
+                    "Bottom Left",
+                    "Bottom Right",
+                },
+            },
+        },
+        {
             key = "enabledFields",
             name = "enabledFields_name",
             renderer = "multiCheckbox_V1",
