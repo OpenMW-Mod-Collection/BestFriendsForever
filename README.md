@@ -2,12 +2,11 @@
 
 What if I said that your followers don't have to feel like a burden? That you can get modern follower experience in this fossil of a game?
 
-What initially started as "[Attend Me](https://www.nexusmods.com/morrowind/mods/51232), but less laggy" gradually evolved into something far greater. And still less laggy, by the way :D
+What initially started as "[Attend Me](https://www.nexusmods.com/morrowind/mods/51232), but less laggy" gradually evolved into something far greater. While still somehow being less laggy :D
 
 <div align="center">
 
-<!-- TODO: HUD preview goes here -->
-<img src="">
+<img src="" alt="TODO: HUD preview goes here">
 
 </div>
 
@@ -25,7 +24,7 @@ In short, BFFs features can be split into 3 groups:
     - Icon with selected weapon, spell or enchantment when in combat
     - Tooltips with current diseases and damaged stats
 3. Interaction Menu
-    - **Companion Share** with anyone
+    - **Companion Share** - with anyone
     - **Repair Gear** - opens repair menu only with follower's gear
     - **Stats Window** - with the exact stats they have
     - **Wait** - pause follower from following you, until the next interaction with them
@@ -37,8 +36,6 @@ Each feature, as always, as configurable as reasonably possible.
 Safe to install or update mid-playthrough. When removing the mod, make sure no follower is currently downed and they don't have a speed boost.
 
 Should be compatible with anything. Though Immortality and Teleport modules might break certain scripted events. If you encounter this, use script blacklist and let me know about the issue so I could add a rule to the default config.
-
-Technically compatible with [Attend Me](https://www.nexusmods.com/morrowind/mods/51232), but they should not be used together.
 
 ### Builtin Support
 
@@ -73,7 +70,6 @@ For an ultimate follower experience ;)
 - [Follower Commands](https://www.nexusmods.com/morrowind/mods/58818)
 - [Fair Care](https://www.nexusmods.com/morrowind/mods/55293)
 - [Disobedient Summons](https://www.nexusmods.com/morrowind/mods/58542)
-- [Rapport - OpenMW Companions](https://www.nexusmods.com/morrowind/mods/54132)
 
 ## API
 
@@ -93,10 +89,7 @@ See [docs/API.md](docs/API.md) for details.
 - **atka** - Inspiration for the Call feature
 - **Pirate443** - Inspiration for the UI design ([HUD Companion Health Bar](https://www.nexusmods.com/morrowind/mods/60242))
 
-
-
 <div align="center">
-
 
 *Powered by [Super Settings Renderers](https://www.nexusmods.com/morrowind/mods/59673) and [Drop-in Utils](https://www.nexusmods.com/morrowind/mods/60374)*
 
