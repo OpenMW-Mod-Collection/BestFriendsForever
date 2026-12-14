@@ -68,11 +68,18 @@ I.BestFriendsForever.getDownedFollowers()
 
 `updateDownState()` allows you to easily set follower's down state.
 
-
 ```lua
 -- Scope: Follower
 -- Payload: isDown = boolean
 I.BestFriendsForever.setDownState(false)
+```
+
+`isDown()`, as the name implies, just returns you the current state of the follower.
+
+```lua
+-- Scope: Follower
+-- Returns: boolean
+I.BestFriendsForever.isDown()
 ```
 
 ### Follower icons

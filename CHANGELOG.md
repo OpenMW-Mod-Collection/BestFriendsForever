@@ -2,18 +2,31 @@
 
 ## 3.0
 
-- Complete mod rewrite
-- Improved Immortality script's magic-based death prevention logic
-- Added Follower Icons (thx butts)
-- Added unique Follower Icons for Biz'Kuitz, Julan and Tetra the Pack Guar
-- Added Tooltips to follower widgets
-- Added follower Interaction Menu with a few default features: Companion Share, Wait Here, Follower Info and Repair Gear
-- New unique and conditional icons, tooltip fields and interaction menu buttons can be added via public API
-- Complete overhaul of the mod's settings
-- Added settigns presets
-- Exposed all BBFs UI elements to the interface. Feel free to edit them if you're desperate enough
+- Complete mod rewrite. Not a single file has been left untouched
+- Massively expanded the Follower HUD, featuring:
+  - Hand-drawn follower icons by butts and Arrean, with support for custom presets
+  - Tooltips
+  - Disease and stat damage display
+  - And even more customization options via settings, including full HUD presets
+- Clicking on a follower widget now opens their Interaction Menu, featuring:
+  - Companion Share
+  - Wait Here
+  - Follower Info
+  - Repair Gear
+- Added a powerful public API, capable of:
+  - Adding new conditional icons (unique icons and presets don't even require any code)
+  - Adding new tooltip fields
+  - Adding new interacion menu buttons
+  - Giving you full contol over every UI added by BFF
+  - And more
 - Moved public API docs to its own separate file
+- Completely overhauled the mod's settings with new options and settings renderers. Your previous settings probably won't be fully transfered, but that's a small price to pay
+- Expanded the default scipt blacklist
 - Removed all GOTOs
+- Improved Immortality script's magic-based death prevention logic
+- Fixed Immortality immediately downing the follower on the script attachment if they had their max health lower than threshold
+- Many other minor improvements I've made along the way
+- Most certainly broke something along the way
 
 ## 2.0
 

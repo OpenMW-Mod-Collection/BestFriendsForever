@@ -187,7 +187,10 @@ local function onUpdate(dt)
     pendingInstantLoss = 0
 
     if not down then
-        if health.current < settings.threshold and not isCommanded() then
+        if health.current < settings.threshold
+            and health.current < health.modified
+            and not isCommanded()
+        then
             selfDown()
         end
         return
@@ -318,5 +321,6 @@ return {
     interfaceName = "BestFriendsForever",
     interface = {
         setDownState = setDownState,
+        isDown = function() return down end
     },
 }

@@ -6,11 +6,11 @@ What initially started as "[Attend Me](https://www.nexusmods.com/morrowind/mods/
 
 <div align="center">
 
-<img src="" alt="TODO: HUD preview goes here">
+<img src="media/hud1.png">
 
 </div>
 
-In short, BFFs features can be split into 3 groups:
+In short, BFF's features can be split into 3 groups:
 
 1. Utility Scripts
     - **Teleportation** - your followers will teleport to you anywhere and everywhere
@@ -55,6 +55,36 @@ Unique icons:
 - Winnie the Guar from [Tamriel Rebuilt](https://www.nexusmods.com/morrowind/mods/42145)
 - [Tamriel Rebuilt Introduction Quest - Help a Khajiit reach the City of Good People](https://www.nexusmods.com/morrowind/mods/50445) by Denis418
 
+## FAQ / Troubleshooting
+
+### I want maximum compatibility, but you mentioned Immortality and Teleport modules having issues. Can you elaborate on this topic?
+
+If you're dead set on maximum compatibility, you don't need to get rid of them altogether - it's enough to disable these two modules for scripted actors in the settings. The toggles are at `Best Friends Forever > Blacklisting > Disable [Teleporting/Immortality] for Everyone with MWScripts`. Though, from personal experience, problematic cases are few and far between. And those that do happen, are easy to fix with console commands.
+
+Alternatively, you can keep everything as is, eventually run into an issue and help me expand the default blacklist with new entries for everyone else. How to do it:
+
+- Run `TFH` in the console
+- Go to the problematic actor and check in the tooltip what script is attached to them
+- Let me know about it
+
+<div align="center">
+
+<img src="media/scriptCheck.png">
+
+</div>
+
+### I want only the X feature from your mod. Can I disable everything else?
+
+Yes. If something is not, let me know and if it's reasonable I'll add it.
+
+### Does this mod work with X companion?
+
+Yes, unless it's blacklisted in the settings.
+
+### The HUD is rendering over my menus and I don't like it.
+
+I get it, but I can't do anything about it without sacrificing functionality. To make a custom UI interactible, I have to draw it on the same layer as the rest of interactible windows.
+
 ## Requirements
 
 Load Best Friends Forever as high as possible in the load order - before any mods that might alter melee damage calculations.
@@ -69,7 +99,6 @@ For an ultimate follower experience ;)
 - [Friendlier Fire](https://www.nexusmods.com/morrowind/mods/57975)
 - [Follower Commands](https://www.nexusmods.com/morrowind/mods/58818)
 - [Fair Care](https://www.nexusmods.com/morrowind/mods/55293)
-- [Disobedient Summons](https://www.nexusmods.com/morrowind/mods/58542)
 
 ## API
 
@@ -80,10 +109,10 @@ See [docs/API.md](docs/API.md) for details.
 ## Credits
 
 - **Sosnoviy Bor** - Author
-- **butts** - Follower icons and the initial idea for them
+- **butts** - Bulk of the follower icons and the initial idea for them
 - **MrArrean** - Follower icon for Dra'Vashai
 - **JaceyS** - Reference for the follower icons ([Big Icons](https://www.nexusmods.com/morrowind/mods/49662), [Jacey's Vector Icons](https://www.nexusmods.com/morrowind/mods/49914))
-- **urm** - Main inspiration and many UI elements ([Attend Me](https://www.nexusmods.com/morrowind/mods/51232))
+- **urm** - Main inspiration and many initial UI elements ([Attend Me](https://www.nexusmods.com/morrowind/mods/51232))
 - **ownlyme** - Custom settings renderers and ideas
 - **Hyacinth** - Ideas
 - **atka** - Inspiration for the Call feature
