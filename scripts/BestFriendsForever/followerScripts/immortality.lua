@@ -24,7 +24,6 @@ local eventData = {
 }
 local dead = types.Actor.isDead(self)
 local down = false
-local dying = false
 local leader
 local reviveTimerStarted = false
 local revivalTimeRemaining
@@ -53,7 +52,11 @@ local function isCommanded()
     return hasEffect and settings.ingoreCommanded
 end
 
-local function updateDownState(newState)
+local function setDownState(newState)
+    if newState == down then
+        return
+    end
+
     down = newState
     local eventName = down
         and "BestFriendsForever_followerDown"
@@ -70,21 +73,21 @@ local function selfDown()
     revivalTimeRemaining = nil
     waitingForCombatEnd = settings.waitUntilCombatEnds == true
     health.current = 10000
-    updateDownState(true)
+    setDownState(true)
     leader:sendEvent("ShowMessage", {
         message = l10n("msg_followerDown", { npc_name = selfName }),
     })
 end
 
 local function revive()
-    if dying or dead then
+    if dead then
         return
     end
 
     reviveTimerStarted = false
     revivalTimeRemaining = nil
     waitingForCombatEnd = false
-    updateDownState(false)
+    setDownState(false)
 
     self:enableAI(true)
     health.current = settings.threshold
@@ -177,11 +180,11 @@ local function worstCaseHealthLoss(options)
 end
 
 local function onUpdate(dt)
-    pendingInstantLoss = 0
-
-    if dying or dead then
+    if dead then
         return
     end
+
+    pendingInstantLoss = 0
 
     if not down then
         if health.current < settings.threshold and not isCommanded() then
@@ -215,9 +218,8 @@ end
 
 local function onDeath()
     dead = true
-    dying = true
     if down then
-        updateDownState(false)
+        setDownState(false)
     end
     core.sendGlobalEvent("BestFriendsForever_detachScript", {
         actor = self,
@@ -228,7 +230,6 @@ end
 local function onSave()
     return {
         down = down,
-        dying = dying,
         leader = leader,
         reviveTimerStarted = reviveTimerStarted,
         revivalTimeRemaining = revivalTimeRemaining,
@@ -239,7 +240,6 @@ end
 local function onLoad(data)
     data = data or {}
     down = data.down or down
-    dying = data.dying or dying
     leader = data.leader or leader
     reviveTimerStarted = data.reviveTimerStarted or reviveTimerStarted
     revivalTimeRemaining = data.revivalTimeRemaining or revivalTimeRemaining
@@ -261,7 +261,7 @@ end
 settings = settingsCache.new(immortalitySection, async)
 
 I.Combat.addOnHitHandler(function(attack)
-    if down or dying then
+    if down then
         return false
     end
 
@@ -282,7 +282,7 @@ I.Combat.addOnHitHandler(function(attack)
 end)
 
 I.SpellCasting.addApplyMagicEffectsHandler(function(options)
-    if down or dying or dead or isCommanded() then
+    if down or dead or isCommanded() then
         return
     end
 
@@ -314,5 +314,9 @@ return {
         BestFriendsForever_setCombatStatus = setCombatStatus,
         BestFriendsForever_combatEnded = onCombatEnded,
         Died = onDeath,
+    },
+    interfaceName = "BestFriendsForever",
+    interface = {
+        setDownState = setDownState,
     },
 }

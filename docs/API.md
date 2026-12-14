@@ -66,6 +66,15 @@ Important:
 I.BestFriendsForever.getDownedFollowers()
 ```
 
+`updateDownState()` allows you to easily set follower's down state.
+
+
+```lua
+-- Scope: Follower
+-- Payload: isDown = boolean
+I.BestFriendsForever.setDownState(false)
+```
+
 ### Follower icons
 
 Icon packs live in `textures/bff/icons/<preset>/`. Built-in icons are authored at 64x64. Textures use `category_key` filenames.
