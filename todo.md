@@ -6,4 +6,5 @@
 - [x] fix Immortality not exiting the downed state
 - [x] change slave check from equipment to the class
 - [ ] update super settings renderers
-- [ ] optimize the immortality by using I.Spellcasting
+- [x] optimize the immortality by using I.Spellcasting
+- [ ] Add Immortality handling for followers with base HP lesser than threshold

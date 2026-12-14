@@ -30,8 +30,7 @@ local function getTargetBoost()
     elseif distance >= distances.maxDist then
         return leaderSpeed.modified * 1.5
     else
-        local t = (distance - distances.startDist)
-            / (distances.maxDist - distances.startDist)
+        local t = (distance - distances.startDist) / (distances.maxDist - distances.startDist)
         return t * leaderSpeed.modified * 1.5
     end
 end

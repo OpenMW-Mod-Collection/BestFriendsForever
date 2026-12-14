@@ -1,4 +1,4 @@
----@diagnostic disable: undefined-field, param-type-mismatch, redundant-parameter, assign-type-mismatch
+---@diagnostic disable: undefined-field, param-type-mismatch, redundant-parameter, assign-type-mismatch, redundant-return-value
 ---@omw-context local
 local self = require("openmw.self")
 local core = require("openmw.core")
@@ -8,12 +8,12 @@ local async = require("openmw.async")
 local types = require("openmw.types")
 
 local settingsCache = require("scripts.BestFriendsForever.utils.settingsCache")
+local spellcastRecordDecoder = require("scripts.BestFriendsForever.utils.spellcastRecordDecoder")
 
 local immortalitySection = storage.globalSection("SettingsBestFriendsForever_immortality")
 local l10n = core.l10n("BestFriendsForever_messages")
 local selfName = self.type.records[self.recordId].name
 local SCRIPT_PATH = "scripts/BestFriendsForever/followerScripts/immortality.lua"
-
 local settings
 local selfEffects = types.Actor.activeEffects(self)
 local health = self.type.stats.dynamic.health(self)
@@ -30,6 +30,18 @@ local reviveTimerStarted = false
 local revivalTimeRemaining
 local waitingForCombatEnd = false
 local combatActive -- nil = not reported since load; true/false = reported
+local pendingInstantLoss = 0
+
+local HEALTH_DAMAGE_EFFECTS = {
+    [core.magic.EFFECT_TYPE.FireDamage] = true,
+    [core.magic.EFFECT_TYPE.FrostDamage] = true,
+    [core.magic.EFFECT_TYPE.ShockDamage] = true,
+    [core.magic.EFFECT_TYPE.DamageHealth] = true,
+    [core.magic.EFFECT_TYPE.DrainHealth] = true,
+    [core.magic.EFFECT_TYPE.AbsorbHealth] = true,
+    [core.magic.EFFECT_TYPE.Poison] = true,
+    [core.magic.EFFECT_TYPE.SunDamage] = true,
+}
 
 ----------------------------------------------------------------------
 -- Main
@@ -41,29 +53,38 @@ local function isCommanded()
     return hasEffect and settings.ingoreCommanded
 end
 
+local function updateDownState(newState)
+    down = newState
+    local eventName = down
+        and "BestFriendsForever_followerDown"
+        or "BestFriendsForever_followerUp"
+    self:sendEvent(eventName, eventData)
+    core.sendGlobalEvent(eventName, eventData)
+    if leader then
+        leader:sendEvent(eventName, eventData)
+    end
+end
+
 local function selfDown()
-    down = true
     reviveTimerStarted = false
     revivalTimeRemaining = nil
     waitingForCombatEnd = settings.waitUntilCombatEnds == true
-    health.current = settings.threshold
-    self:sendEvent("BestFriendsForever_followerDown", eventData)
-    leader:sendEvent("BestFriendsForever_followerDown", eventData)
-    core.sendGlobalEvent("BestFriendsForever_followerDown", eventData)
+    health.current = 10000
+    updateDownState(true)
     leader:sendEvent("ShowMessage", {
         message = l10n("msg_followerDown", { npc_name = selfName }),
     })
 end
 
 local function revive()
-    if dying or types.Actor.isDead(self) or health.current <= 0 then
+    if dying or dead then
         return
     end
 
     reviveTimerStarted = false
     revivalTimeRemaining = nil
     waitingForCombatEnd = false
-    down = false
+    updateDownState(false)
 
     self:enableAI(true)
     health.current = settings.threshold
@@ -72,9 +93,6 @@ local function revive()
     -- stop combat because if immortality was triggered due to infighting
     -- they would have a chance to remove their aggro
     I.AI.removePackages("Combat")
-
-    leader:sendEvent("BestFriendsForever_followerUp", eventData)
-    core.sendGlobalEvent("BestFriendsForever_followerUp", eventData)
 end
 
 local function startRevivalDelay()
@@ -121,8 +139,47 @@ local function onCombatEnded()
     finishCombatWait()
 end
 
+local function worstCaseHealthLoss(options)
+    local record = spellcastRecordDecoder.getMagicRecord(options)
+    if not record or not record.effects then
+        return 0
+    end
+
+    local effectIdByIndex = {}
+    for _, effect in ipairs(record.effects) do
+        local index = effect.index
+        if index ~= nil then
+            effectIdByIndex[index] = effect.id
+        end
+    end
+
+    local loss = 0
+    for id, effect in ipairs(options.effects or {}) do
+        -- what the fuck is this API decision
+        local idx
+        if type(effect) == "number" then
+            idx = effect
+            effect = record.effects[id]
+        else
+            idx = effect.index
+        end
+
+        local effectId = effectIdByIndex[idx]
+        if effectId and HEALTH_DAMAGE_EFFECTS[effectId] then
+            local magnitude = effect.magnitudeMax or effect.magnitudeMin or 0
+            if magnitude > 0 then
+                loss = loss + magnitude
+            end
+        end
+    end
+
+    return loss
+end
+
 local function onUpdate(dt)
-    if dying or types.Actor.isDead(self) or health.current <= 0 then
+    pendingInstantLoss = 0
+
+    if dying or dead then
         return
     end
 
@@ -154,6 +211,18 @@ local function onUpdate(dt)
             end
         end
     end
+end
+
+local function onDeath()
+    dead = true
+    dying = true
+    if down then
+        updateDownState(false)
+    end
+    core.sendGlobalEvent("BestFriendsForever_detachScript", {
+        actor = self,
+        script = SCRIPT_PATH,
+    })
 end
 
 local function onSave()
@@ -212,6 +281,24 @@ I.Combat.addOnHitHandler(function(attack)
     end
 end)
 
+I.SpellCasting.addApplyMagicEffectsHandler(function(options)
+    if down or dying or dead or isCommanded() then
+        return
+    end
+
+    local loss = worstCaseHealthLoss(options)
+    if loss <= 0 then
+        return
+    end
+
+    if health.current - (pendingInstantLoss + loss) < settings.threshold then
+        selfDown()
+        return false
+    end
+
+    pendingInstantLoss = pendingInstantLoss + loss
+end)
+
 return {
     engineHandlers = {
         onUpdate = onUpdate,
@@ -226,25 +313,6 @@ return {
     eventHandlers = {
         BestFriendsForever_setCombatStatus = setCombatStatus,
         BestFriendsForever_combatEnded = onCombatEnded,
-        Died = function()
-            dead = true
-            dying = true
-            if down then
-                down = false
-                self:sendEvent("BestFriendsForever_followerUp", eventData)
-                core.sendGlobalEvent("BestFriendsForever_followerUp", eventData)
-                if leader then
-                    leader:sendEvent("BestFriendsForever_followerUp", eventData)
-                end
-            end
-            core.sendGlobalEvent("BestFriendsForever_detachScript", {
-                actor = self,
-                script = SCRIPT_PATH,
-            })
-            core.sendGlobalEvent("BestFriendsForever_detachScript", {
-                actor = self,
-                script = "scripts/BestFriendsForever/followerScripts/teleport.lua",
-            })
-        end,
+        Died = onDeath,
     },
 }

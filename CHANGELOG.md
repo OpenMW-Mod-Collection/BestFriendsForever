@@ -3,6 +3,7 @@
 ## 3.0
 
 - Complete mod rewrite
+- Improved Immortality script's magic-based death prevention logic
 - Added Follower Icons (thx butts)
 - Added unique Follower Icons for Biz'Kuitz, Julan and Tetra the Pack Guar
 - Added Tooltips to follower widgets
