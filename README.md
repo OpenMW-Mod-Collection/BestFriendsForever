@@ -4,14 +4,6 @@ What if I said that your followers don't have to feel like a burden? That you ca
 
 What initially started as "[Attend Me](https://www.nexusmods.com/morrowind/mods/51232), but less laggy" gradually evolved into something far greater. While still somehow being less laggy :D
 
-<div align="center">
-
-<img src="media/hud1.png">
-<img src="media/hud2.png">
-<img src="media/hud3.png">
-
-</div>
-
 In short, BFF's features can be split into 3 groups:
 
 1. Utility Scripts
@@ -32,6 +24,12 @@ In short, BFF's features can be split into 3 groups:
     - **Wait** - pause follower from following you, until the next interaction with them
 
 Each feature, as always, as configurable as reasonably possible.
+
+<div align="center">
+
+<img src="media/hud.png">
+
+</div>
 
 ## Compatibility
 
