@@ -65,7 +65,7 @@ local presets = PresetManager.register {
                     icons = true,
                 },
                 uiAlign = "Left",
-                nameTextSize = 16,
+                nameTextSize = 18,
                 barDimensions = {
                     healthWidth = 100,
                     healthHeight = 14,
@@ -103,7 +103,7 @@ local presets = PresetManager.register {
                     icons = true,
                 },
                 uiAlign = "Right",
-                nameTextSize = 16,
+                nameTextSize = 18,
                 barDimensions = {
                     healthWidth = 100,
                     healthHeight = 14,

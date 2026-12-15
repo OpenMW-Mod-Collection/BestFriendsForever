@@ -51,16 +51,16 @@ I.Settings.registerGroup {
                     "Right",
                 },
             },
-            default = "Center",
+            default = "Left",
         },
         {
             key = "nameTextSize",
             name = "nameTextSize_name",
             renderer = "SuperSlider6",
-            default = 16,
+            default = 18,
             argument = {
                 min = 1,
-                default = 16,
+                default = 18,
                 showDefaultMark = true,
                 showResetButton = true,
                 tinyReset = true,
@@ -302,7 +302,7 @@ I.Settings.registerGroup {
             key = "nameColor",
             name = "nameColor_name",
             renderer = "SuperColorPicker2",
-            default = util.color.hex("eee2c9"),
+            default = util.color.hex("ffcd7b"),
             argument = {
                 presetColors = common.presetColors,
             },
