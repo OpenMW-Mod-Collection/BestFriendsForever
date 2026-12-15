@@ -32,7 +32,7 @@ I.Settings.registerGroup {
             name = "upDelay_name",
             description = "upDelay_desc",
             renderer = "number",
-            default = 10,
+            default = 3,
             argument = {
                 min = 0,
             },
