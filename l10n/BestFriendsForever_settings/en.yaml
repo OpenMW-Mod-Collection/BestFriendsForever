@@ -236,3 +236,5 @@ Always: Always
 "Hide on Dialogue Only": Hide on Dialogue Only
 Current: Current Value
 "Current/Max": Current / Maximum
+lineBreaks_name: Entries per Line
+lineBreaks_desc: How many names to show before starting a new line in the tooltip.

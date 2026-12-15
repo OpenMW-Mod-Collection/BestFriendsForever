@@ -4,7 +4,7 @@ followerSubheader_level: "Level {level}"
 followerTooltip_diseases: "Diseases: {diseases}"
 followerTooltip_statDamage: "Damaged Stats: {stats}"
 Blight: Blight
-Disease: Disease
+Common: Common
 followerTooltip_diseased: Diseased
 "Base Creature": Species
 "Creature Type": Type

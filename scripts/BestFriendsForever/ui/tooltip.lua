@@ -113,7 +113,7 @@ local function newFieldLayout(definition)
         return {
             name = name,
             type = ui.TYPE.Container,
-            props = { visible = false, autoSize = true, size = v2(0, 0) },
+            props = { visible = false },
             content = ui.content {},
         }
     end
@@ -258,7 +258,9 @@ function tooltipUI.update(tooltipElement, fData)
             end
             if definition.lastVisible ~= isVisible then
                 field.props.visible = isVisible
-                field.props.autoSize = isVisible
+                if not definition.getLayout then
+                    field.props.autoSize = isVisible
+                end
                 local spacer = fieldSpacers[definition.name]
                 if spacer then
                     spacer.props.size = isVisible and spacerVisibleSize or spacerHiddenSize

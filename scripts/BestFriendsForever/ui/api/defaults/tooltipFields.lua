@@ -1,6 +1,9 @@
 ---@diagnostic disable: param-type-mismatch, need-check-nil, undefined-field
 ---@omw-context player
 local util = require("openmw.util")
+local v2 = util.vector2
+local ui = require("openmw.ui")
+local I = require("openmw.interfaces")
 local core = require("openmw.core")
 local types = require("openmw.types")
 local async = require("openmw.async")
@@ -12,6 +15,33 @@ local commonUI = require("scripts.BestFriendsForever.utils.commonUI")
 local l10n = core.l10n("BestFriendsForever_ui")
 local damagedColor = util.color.commaString(core.getGMST("fontcolor_color_negative"))
 local settings = settingsCache.new(storage.playerSection("SettingsBestFriendsForever_tooltip"), async)
+
+local function damagedLinesLayout(lines)
+    local content = ui.content {}
+    for i = 1, #lines do
+        content:add {
+            template = I.MWUI.templates.textNormal,
+            props = {
+                text = lines[i],
+                textSize = 16,
+                textShadow = true,
+                textAlignH = ui.ALIGNMENT.Center,
+                autoSize = true,
+                size = v2(0, 0),
+                textColor = damagedColor,
+            },
+        }
+    end
+    return {
+        type = ui.TYPE.Flex,
+        props = {
+            horizontal = false,
+            arrange = ui.ALIGNMENT.Center,
+            autoSize = true,
+        },
+        content = content,
+    }
+end
 
 local function getActorName(followerState)
     local actor = followerState.actor
@@ -49,6 +79,24 @@ local function getActorRole(followerState)
     end
 end
 
+local function wrapLines(items, every)
+    every = math.max(1, math.floor(tonumber(every) or 4))
+    local lines = {}
+    for i = 1, #items, every do
+        local chunk = {}
+        local last = math.min(i + every - 1, #items)
+        for j = i, last do
+            chunk[#chunk + 1] = items[j]
+        end
+        local line = table.concat(chunk, ", ")
+        if last < #items then
+            line = line .. ","
+        end
+        lines[#lines + 1] = line
+    end
+    return lines
+end
+
 local function getDiseases(fData)
     local names = {}
     local diseaseTypes = {}
@@ -56,7 +104,7 @@ local function getDiseases(fData)
     for _, spell in pairs(fData.spells) do
         if spell.type == core.magic.SPELL_TYPE.Blight or spell.type == core.magic.SPELL_TYPE.Disease then
             names[#names + 1] = core.magic.spells.records[spell.id].name
-            local typeName = spell.type == core.magic.SPELL_TYPE.Blight and "Blight" or "Disease"
+            local typeName = spell.type == core.magic.SPELL_TYPE.Blight and "Blight" or "Common"
             if not seenTypes[typeName] then
                 seenTypes[typeName] = true
                 diseaseTypes[#diseaseTypes + 1] = typeName
@@ -69,20 +117,26 @@ local function getDiseases(fData)
     return names, diseaseTypes
 end
 
-local function getDiseaseText(fData, verbosity)
+local function getDiseaseLines(fData, verbosity)
     local names, diseaseTypes = getDiseases(fData)
     if #names == 0 then
         return nil
     end
+    local lineBreaks = settings.lineBreaks or {}
+    local every = lineBreaks.diseases or 4
     if verbosity == "By Type" then
         for i, typeName in ipairs(diseaseTypes) do
             diseaseTypes[i] = l10n(typeName)
         end
-        return l10n("followerTooltip_diseases", { diseases = table.concat(diseaseTypes, ", ") })
+        local lines = wrapLines(diseaseTypes, every)
+        lines[1] = l10n("followerTooltip_diseases", { diseases = lines[1] })
+        return lines
     elseif verbosity == "Unclear" then
-        return l10n("followerTooltip_diseased")
+        return { l10n("followerTooltip_diseased") }
     end
-    return l10n("followerTooltip_diseases", { diseases = table.concat(names, ", ") })
+    local lines = wrapLines(names, every)
+    lines[1] = l10n("followerTooltip_diseases", { diseases = lines[1] })
+    return lines
 end
 
 local function addStatName(names, recordList, statId)
@@ -117,14 +171,16 @@ local function getDamagedStatNames(fData)
     return names
 end
 
-local function getStatDamage(fData)
+local function getStatDamageLines(fData)
     local damagedStats = getDamagedStatNames(fData)
     if #damagedStats == 0 then
         return nil
     end
-    return l10n("followerTooltip_statDamage", {
-        stats = table.concat(damagedStats, ", "),
-    })
+    local lineBreaks = settings.lineBreaks or {}
+    local every = lineBreaks.statDamage or 4
+    local lines = wrapLines(damagedStats, every)
+    lines[1] = l10n("followerTooltip_statDamage", { stats = lines[1] })
+    return lines
 end
 
 return {
@@ -155,18 +211,24 @@ return {
         name = "diseases",
         order = 4,
         toggleKey = "diseases",
-        textColor = damagedColor,
-        getText = function(_, followerData)
-            return getDiseaseText(followerData, settings.diseaseVerbosity)
+        getLayout = function(_, followerData)
+            local lines = getDiseaseLines(followerData, settings.diseaseVerbosity)
+            if not lines then
+                return nil
+            end
+            return damagedLinesLayout(lines)
         end,
     },
     {
         name = "statDamage",
         order = 5,
         toggleKey = "statDamage",
-        textColor = damagedColor,
-        getText = function(_, followerData)
-            return getStatDamage(followerData)
+        getLayout = function(_, followerData)
+            local lines = getStatDamageLines(followerData)
+            if not lines then
+                return nil
+            end
+            return damagedLinesLayout(lines)
         end,
     },
 }

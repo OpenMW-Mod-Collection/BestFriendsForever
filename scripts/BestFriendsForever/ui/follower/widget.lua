@@ -261,11 +261,6 @@ local function createLayout(followerState, fData, settings, showTooltip, hideToo
 
     local showSubheader = enabledElements.subheader ~= false
     if showSubheader then
-        if enabledElements.name then
-            followerContent[#followerContent + 1] = {
-                props = { size = v2(0, 2) },
-            }
-        end
         followerContent[#followerContent + 1] = {
             name = "followerSubheader",
             template = I.MWUI.templates.textNormal,

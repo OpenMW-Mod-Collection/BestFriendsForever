@@ -60,5 +60,33 @@ I.Settings.registerGroup {
                 },
             },
         },
+        {
+            key = "lineBreaks",
+            name = "lineBreaks_name",
+            description = "lineBreaks_desc",
+            renderer = "multiInput_V1",
+            default = {
+                diseases = 4,
+                statDamage = 4,
+            },
+            argument = {
+                mode = "number",
+                keys = {
+                    "diseases",
+                    "statDamage",
+                },
+                l10n = "BestFriendsForever_settings",
+                width = 60,
+                integer = true,
+                min = {
+                    diseases = 1,
+                    statDamage = 1,
+                },
+                max = {
+                    diseases = 20,
+                    statDamage = 20,
+                },
+            },
+        },
     },
 }
