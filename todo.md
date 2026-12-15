@@ -2,7 +2,7 @@
 
 - [ ] Check compatibility with the Vivec Lighthouse quest?
 - [ ] Bug: Follower refuses to come through a door. When leaving cell, they no longer treated as follower https://www.nexusmods.com/morrowind/mods/59384?tab=posts&comment_id=180735519
-- [ ] Blacklist the NPC from this quest https://en.uesp.net/wiki/Tamriel_Rebuilt:Of_Cats_and_Wood_Elves
+- [ ] Blacklist the NPC from this quest https://en.uesp.net/wiki/Tamriel_Rebuilt:Of_Cats_and_Wood_Elves (TODO: add him to Friendlier Fire blacklist too)
 - [x] Add a setting to select where to show tooltips (top-bottom, left-right)
 - [x] fix Immortality not exiting the downed state
 - [x] change slave check from equipment to the class
