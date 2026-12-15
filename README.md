@@ -7,6 +7,8 @@ What initially started as "[Attend Me](https://www.nexusmods.com/morrowind/mods/
 <div align="center">
 
 <img src="media/hud1.png">
+<img src="media/hud2.png">
+<img src="media/hud3.png">
 
 </div>
 
