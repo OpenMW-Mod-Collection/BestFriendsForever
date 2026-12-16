@@ -1,4 +1,4 @@
-# Best Friends Forever (OpenMW)
+# Best Friends Forever - Follower HUD and QoL (OpenMW)
 
 ## 3.0
 
