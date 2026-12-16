@@ -46,6 +46,8 @@ Script blacklist:
 - [Inquisitive Guards](https://www.nexusmods.com/morrowind/mods/46538) by RubberMan
 - [Morrowind Comes Alive](https://www.nexusmods.com/morrowind/mods/6006) by Neoptolemus and Morrowind community
 - [Death and Taxes](https://www.nexusmods.com/morrowind/mods/58469) by Mollware
+- [Vivec Lighthouse Keeper - Questline](https://www.nexusmods.com/morrowind/mods/52120) by Dillonn241
+- Some TR NPCs
 
 Unique icons:
 

@@ -67,6 +67,7 @@ I.Settings.registerGroup {
                 ["dat_vaxscript"] = true,
                 ["dat_sthralnascript"] = true,
                 ["dat_kjetilscript"] = true,
+                ["t_scnpc_mw_map4slave"] = true,
             },
             argument = {
                 lower = true,
@@ -85,6 +86,7 @@ I.Settings.registerGroup {
             default = {
                 ["heartfanghuntscript"] = true,
                 ["tr_m3_oe_pack_guar_sc"] = true,
+                ["lighthouse_npc_arasfavel_sc"] = true,
             },
             argument = {
                 lower = true,
